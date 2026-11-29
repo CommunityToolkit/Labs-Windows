@@ -24,13 +24,17 @@ internal static class CompilationExtensions
     }
 
     /// <summary>
-    /// Checks whether a given compilation (assumed to be for C#) is using the preview language version.
+    /// Checks whether a given compilation (assumed to be for C#) is using C# 14 or greater, which is where the 'field' keyword is available.
     /// </summary>
     /// <param name="compilation">The <see cref="Compilation"/> to consider for analysis.</param>
-    /// <returns>Whether <paramref name="compilation"/> is using the preview language version.</returns>
-    public static bool IsLanguageVersionPreview(this Compilation compilation)
+    /// <returns>Whether <paramref name="compilation"/> is using C# 14 or greater (including 'preview').</returns>
+    /// <remarks>
+    /// <c>LanguageVersion.CSharp14</c> is not defined in the Roslyn version this project compiles against, so this compares
+    /// against its underlying value. Compilers that predate C# 14 never report a value this high other than 'preview'.
+    /// </remarks>
+    public static bool HasLanguageVersionAtLeastEqualToCSharp14(this Compilation compilation)
     {
-        return ((CSharpCompilation)compilation).LanguageVersion == LanguageVersion.Preview;
+        return ((CSharpCompilation)compilation).LanguageVersion >= (LanguageVersion)1400;
     }
 
     /// <summary>
