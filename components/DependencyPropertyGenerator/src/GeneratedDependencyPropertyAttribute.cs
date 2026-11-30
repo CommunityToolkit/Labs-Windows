@@ -3,9 +3,7 @@
 // See the LICENSE file in the project root for more information.
 
 using System;
-#if NET8_0_OR_GREATER
 using System.Diagnostics.CodeAnalysis;
-#endif
 #if WINUI3
 using DependencyObject = Microsoft.UI.Xaml.DependencyObject;
 using DependencyProperty = Microsoft.UI.Xaml.DependencyProperty;
@@ -65,9 +63,7 @@ public sealed class GeneratedDependencyPropertyAttribute : Attribute
     /// <remarks>
     /// Using this property is mutually exclusive with <see cref="DefaultValue"/>.
     /// </remarks>
-#if NET8_0_OR_GREATER
     [DisallowNull]
-#endif
     public string? DefaultValueCallback { get; init; } = null!;
 
     /// <summary>
@@ -94,8 +90,6 @@ public sealed class GeneratedDependencyPropertyAttribute : Attribute
     /// (i.e. the property type in metadata matching the declared property type) should work correctly in the vast majority of cases.
     /// </para>
     /// </remarks>
-#if NET8_0_OR_GREATER
     [DisallowNull]
-#endif
     public Type? PropertyType { get; init; } = null!;
 }

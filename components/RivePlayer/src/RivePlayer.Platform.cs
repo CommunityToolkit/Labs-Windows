@@ -43,21 +43,10 @@ public partial class RivePlayer : Control
         _skiaSurface = GetTemplateChild(SkiaSurfacePartName) as ContentPresenter;
         if (_skiaSurface != null && _skiaSurface.Content == null)
         {
-#if WINDOWS_UWP
-            // SKSwapChainPanel performs better than SKXamlCanvas.
-            var swapChainPanel = new SKSwapChainPanel
-            {
-                DrawInBackground = _drawInBackground
-            };
-            swapChainPanel.PaintSurface += OnPaintSurface;
-            _skiaSurface.Content = swapChainPanel;
-#else
-            // WinAppSdk doesn't have SKSwapChainPanel yet.
-            // SKSwapChainPanel doesn't work in WASM yet.
+            // SKSwapChainPanel isn't available on WinAppSdk, and doesn't work in WASM yet.
             var xamlCanvas = new SKXamlCanvas();
             xamlCanvas.PaintSurface += OnPaintSurface;
             _skiaSurface.Content = xamlCanvas;
-#endif
         }
         base.OnApplyTemplate();
     }
@@ -68,26 +57,14 @@ public partial class RivePlayer : Control
     /// </summary>
     internal void InvalidateAnimation()
     {
-#if WINDOWS_UWP
-        var swapChainPanel = _skiaSurface?.Content as SKSwapChainPanel;
-        swapChainPanel?.Invalidate();
-#else
         var xamlCanvas = _skiaSurface?.Content as SKXamlCanvas;
         xamlCanvas?.Invalidate();
-#endif
     }
 
-#if WINDOWS_UWP
-    private void OnPaintSurface(object? sender, SKPaintGLSurfaceEventArgs e)
-    {
-        this.PaintNextAnimationFrame(e.Surface, e.BackendRenderTarget.Width, e.BackendRenderTarget.Height);
-    }
-#else
     private void OnPaintSurface(object? sender, SKPaintSurfaceEventArgs e)
     {
         this.PaintNextAnimationFrame(e.Surface, e.Info.Width, e.Info.Height);
     }
-#endif
 
     private void OnLoaded(object sender, RoutedEventArgs e)
     {
