@@ -166,6 +166,19 @@ jobs:
         if: ${{ env.HAS_BUILDABLE_COMPONENTS == 'true' }}
         run: dotnet tool restore
 
+      # uno-check ignores global.json and installs workloads with the newest SDK on the machine (https://github.com/unoplatform/uno.check/issues/638).
+      # Remove SDKs newer than the global.json one so workloads match the SDK we build with.
+      - name: Remove .NET SDKs newer than global.json
+        if: ${{ matrix.multitarget != 'wasdk' && matrix.multitarget != 'linuxgtk' && matrix.multitarget != 'wpf' && env.HAS_BUILDABLE_COMPONENTS == 'true' }}
+        shell: pwsh
+        run: |
+          $selected = [System.Management.Automation.SemanticVersion](dotnet --version)
+          $root = $env:DOTNET_ROOT ? $env:DOTNET_ROOT : (Split-Path (Get-Command dotnet).Source)
+          Get-ChildItem (Join-Path $root 'sdk') -Directory |
+            Where-Object { $v = $null; [System.Management.Automation.SemanticVersion]::TryParse($_.Name, [ref]$v) -and $v -gt $selected } |
+            ForEach-Object { Write-Host "Removing $($_.FullName)"; Remove-Item $_.FullName -Recurse -Force }
+          dotnet --list-sdks
+
       - name: Run Uno Check to Install Dependencies
         if: ${{ matrix.multitarget != 'wasdk' && matrix.multitarget != 'linuxgtk' && matrix.multitarget != 'wpf' && env.HAS_BUILDABLE_COMPONENTS == 'true' }}
         run: >
@@ -297,6 +310,17 @@ jobs:
 
       - name: Restore dotnet tools
         run: dotnet tool restore
+
+      # See the matching step in the build job.
+      - name: Remove .NET SDKs newer than global.json
+        shell: pwsh
+        run: |
+          $selected = [System.Management.Automation.SemanticVersion](dotnet --version)
+          $root = $env:DOTNET_ROOT ? $env:DOTNET_ROOT : (Split-Path (Get-Command dotnet).Source)
+          Get-ChildItem (Join-Path $root 'sdk') -Directory |
+            Where-Object { $v = $null; [System.Management.Automation.SemanticVersion]::TryParse($_.Name, [ref]$v) -and $v -gt $selected } |
+            ForEach-Object { Write-Host "Removing $($_.FullName)"; Remove-Item $_.FullName -Recurse -Force }
+          dotnet --list-sdks
 
       - name: Run Uno Check to Install Dependencies
         run: >
