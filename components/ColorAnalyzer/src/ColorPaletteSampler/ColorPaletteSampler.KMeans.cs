@@ -54,12 +54,7 @@ public partial class ColorPaletteSampler
     private static void Split(int k, int[] clusterIds)
     {
         // Mathematically true random sampling
-#if NET6_0_OR_GREATER
         var offset = Random.Shared.Next(k); 
-#else
-        var rand = new Random();
-        var offset = rand.Next(k);
-#endif
 
         // Assign each clusters id
         for (int i = 0; i < clusterIds.Length; i++)
@@ -107,13 +102,8 @@ public partial class ColorPaletteSampler
         }
         
         // Perform slice
-#if !WINDOWS_UWP
         counts = counts[..pivot];
         centroids = centroids[..pivot];
-#elif WINDOWS_UWP
-        Array.Resize(ref counts, pivot);
-        centroids = centroids.Slice(0, pivot);
-#endif
         
         // Division step in centroid calculation
         for (int i = 0; i < centroids.Length; i++)

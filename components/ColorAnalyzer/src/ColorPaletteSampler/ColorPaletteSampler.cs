@@ -78,11 +78,7 @@ public partial class ColorPaletteSampler : DependencyObject
 
         // Update palette property
         // Not a dependency property, so no need to update from the UI Thread
-#if !WINDOWS_UWP
         Palette = [..colorData];
-#else
-        Palette = colorData.ToList();
-#endif
 
         // Invoke palette updated event from the UI thread
         DispatcherQueue.GetForCurrentThread().TryEnqueue(() =>
@@ -111,13 +107,8 @@ public partial class ColorPaletteSampler : DependencyObject
         int colorIndex = 0;
         var step = (pixelByteStream.Length / sampleCount);
         step -= step % 4;
-#if NET7_0_OR_GREATER
         Span<byte> pixelBytes = stackalloc byte[bytesPerPixel];
         while (pixelByteStream.Read(pixelBytes) == bytesPerPixel)
-#else
-        byte[] pixelBytes = new byte[bytesPerPixel];
-        while(pixelByteStream.Read(pixelBytes, 0, bytesPerPixel) == bytesPerPixel)
-#endif
         {
             // Skip fully transparent pixels
             if (pixelBytes[3] == 0)
@@ -132,11 +123,7 @@ public partial class ColorPaletteSampler : DependencyObject
         }
 
         // If we skipped any pixels, trim the span
-#if !WINDOWS_UWP
         samples = samples[..colorIndex];
-#else
-        Array.Resize(ref samples, colorIndex);
-#endif
 
         return samples;
     }
