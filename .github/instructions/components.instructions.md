@@ -1,0 +1,19 @@
+---
+applyTo: "components/**"
+---
+# Labs components
+
+- **New experiments.** Scaffold only with the `ctk-component` template (see the tooling `dotnet-templates` instructions) and only on explicit request: the ReadMe says Preview does not accept new experiments beyond the current list without an approved Discussion and tracking issue.
+- **`<MultiTarget>` lists can be deliberately narrow** (e.g. `RivePlayer` is `wasm` only because SkiaSharp.Views has no modern UWP support; `Notifications` is `uwp` only). A component missing from a CI leg is usually intended: check history and comments before widening.
+- **Package identity.** The id is `$(PackageIdPrefix).$(PackageIdVariant)…` (prefix `CommunityToolkit.Labs` from the root props) and the version is `<MajorVersion>.<MinorVersion>.<yyMMdd>[-suffix]` from the root props plus tooling. Never hard-code `Uwp`/`WinUI` in an id and never set `Version`/`PackageVersion`: CI rejects nupkgs whose name lacks the PR/build suffix. Components that are not WinUI libraries (`AppServices`, `Notifications`, `Extensions.DependencyInjection`) set `PackageId` without a variant (`$(PackageIdPrefix).$(ToolkitComponentName)`).
+- **Signing.** Release signing only matches `**/CommunityToolkit.*` (`.github/workflows/SignClientFileList.txt`): keep `CommunityToolkit.`-prefixed assembly/package names or packages ship unsigned without any error.
+- **XAML-free UWP libraries** (`AppServices`, `Notifications`, `DependencyPropertyGenerator`) build without the UWP tools so the 17763 SDK is not needed. Keep the csproj arrangement: `UseUwpTools=false` and `UwpTargetFrameworks` set *before* the `ToolkitComponent.SourceProject.props` import, `CsWinRTWindowsMetadata=sdk` in an `IsUwp` group *after* it. The `17763` TFM list is hard-coded: update it by hand when tooling's TFM lists change.
+
+## Components that pack Roslyn generators
+`AppServices`, `DependencyPropertyGenerator` and `Extensions.DependencyInjection` ship generators (plus code fixers for `DependencyPropertyGenerator`) and a `.targets` file inside the component nupkg.
+- The sibling `*.SourceGenerators`/`*.CodeFixers` projects are referenced from `src` with `ReferenceOutputAssembly="false"` only so they are built and packed, from hard-coded `..\<project>\bin\$(Configuration)\netstandard2.0\<project>.dll` paths: update the pack items when renaming or retargeting one. `DependencyPropertyGenerator` packs under `analyzers\dotnet\roslyn4.12\cs`, matching its Roslyn reference: rename the folder when bumping Roslyn.
+- New diagnostics need a row in that project's `AnalyzerReleases.Unshipped.md` (all three track releases).
+- `DependencyPropertyGenerator` packs its `.targets` as `$(PackageId).targets`, because the package id differs between the `Uwp` and `WinUI` variants and NuGet only auto-imports `build/<PackageId>.targets`. Don't rename or hard-code it.
+- `DependencyPropertyGenerator`: the generator's `EmbeddedResources/*.cs` are `EmbeddedResource`s (removed from `Compile`) and are linked a second time, with the same `LogicalName`, in the test csproj: add or rename them in both.
+- The test projects (`DependencyPropertyGenerator.Tests` on `net8.0-windows10.0.17763`, `AppServices.SourceGenerators.Tests` on `net472`) are not in `CommunityToolkit.AllComponents.slnx`, but they *are* in the per-component `<Name>.slnx`. They restore only where the TFM they reference is enabled: `DependencyPropertyGenerator` only on the `uwp` leg, `AppServices` only with `netstandard` enabled, which the single-component scripts cannot do. Otherwise `NU1201` breaks the whole per-component solution: build individual projects or the all-components solution instead, and see the `validate-labs-change` skill for running the tests.
+- `components/DependencyPropertyGenerator/.gitattributes` forces LF for everything but `*.xaml`, unlike the rest of the repo (`.editorconfig`: CRLF). Don't renormalize line endings there.
