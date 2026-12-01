@@ -2,12 +2,7 @@
 // The .NET Foundation licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for more information.
 
-#if !WINAPPSDK
- // WinUI 2 (UWP) uses SkiaSharp.Views.UWP.
-using SkiaSharp.Views.UWP;
-#else
 using SkiaSharp.Views.Windows;
-#endif
 
 namespace CommunityToolkit.WinUI.Rive;
 

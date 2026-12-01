@@ -206,7 +206,7 @@ jobs:
         uses: microsoft/setup-msbuild@v2
         if: ${{ env.HAS_BUILDABLE_COMPONENTS == 'true' }}
         with:
-          vs-version: '[17.9,)'
+          vs-version: '[17.13,)'
           msbuild-architecture: x64
 
       # Generate full solution with all projects (sample gallery heads, components, tests)
@@ -340,7 +340,7 @@ jobs:
       - name: Add msbuild to PATH
         uses: microsoft/setup-msbuild@v2
         with:
-          vs-version: '[17.9,)'
+          vs-version: '[17.13,)'
           msbuild-architecture: x64
 
       - name: Determine scheduled release commit range

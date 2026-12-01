@@ -106,7 +106,7 @@ Next you can build the main Sample App solution to see all the experiments curre
 
 Then just open the `CommunityToolkit.AllComponents.slnx` solution in Visual Studio. You can run one of the project heads such as `CommunityToolkit.App.WinAppSdk` to run the sample app for that platform.
 
-By default the solution includes the WinUI 3 heads (Windows App SDK, and the Uno Platform ones: Wasm, WPF, Linux GTK, macOS, iOS and Android). Pass the platforms to enable to the script to change that, e.g. `GenerateAllSolution.bat wasm`. WinUI 2 is only supported by native UWP, so to work with that use `GenerateAllSolution.bat uwp`.
+By default the script enables all platforms: the solution contains the Windows App SDK and Wasm sample heads, and builds the component libraries for the other Uno Platform targets (which requires the workloads installed by `uno-check`). Pass a single platform to the script to limit this, e.g. `GenerateAllSolution.bat wasm`; to enable several, run `tooling\GenerateAllSolution.ps1 -MultiTargets wasm,wasdk` directly. WinUI 2 is only supported by native UWP, so to work with that use `GenerateAllSolution.bat uwp`.
 
 If there's a specific experiment you're interested in instead, you can navigate to its directory and open up it's individual solution to see samples specific to that feature. You can also read the next section to find out how to grab a pre-built NuGet package for each feature available here.
 
