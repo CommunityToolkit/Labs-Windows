@@ -161,19 +161,13 @@ Additionally in this example, we use the [EventTriggerBehavior](https://github.c
                       Version="7.1.2"/>
 </ItemGroup>
 
-<!-- WinUI 2 / Uno -->
-<ItemGroup Condition="'$(IsUno)' == 'true' AND '$(WinUIMajorVersion)' == '2'">
-    <PackageReference Include="Uno.Microsoft.Toolkit.Uwp.UI.Behaviors"
-                      Version="7.1.11"/>
-</ItemGroup>
-
 <!-- WinUI 3 / WinAppSdk -->
 <ItemGroup Condition="'$(IsWinAppSdk)' == 'true'">
     <PackageReference Include="CommunityToolkit.WinUI.UI.Behaviors" Version="7.1.2"/>
 </ItemGroup>
 
 <!-- WinUI 3 / Uno -->
-<ItemGroup Condition="'$(IsUno)' == 'true' AND '$(WinUIMajorVersion)' == '3'">
+<ItemGroup Condition="'$(IsUno)' == 'true'">
     <PackageReference Include="Uno.CommunityToolkit.WinUI.UI.Behaviors"
                       Version="7.1.100-dev.15.g12261e2626"/>
 </ItemGroup>

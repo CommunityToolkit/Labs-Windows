@@ -3,7 +3,7 @@
 // See the LICENSE file in the project root for more information.
 
 #if !WINAPPSDK
- // WASM on WinUI2 needs SkiaSharp.Views.UWP too.
+ // WinUI 2 (UWP) uses SkiaSharp.Views.UWP.
 using SkiaSharp.Views.UWP;
 #else
 using SkiaSharp.Views.Windows;
