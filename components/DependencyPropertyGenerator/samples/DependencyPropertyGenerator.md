@@ -30,9 +30,9 @@ Install the package that matches your application's XAML framework from the [Com
 | --- | --- | --- |
 | WinUI 3 / Windows App SDK | `CommunityToolkit.Labs.WinUI.DependencyPropertyGenerator` | `Microsoft.UI.Xaml` |
 | UWP | `CommunityToolkit.Labs.Uwp.DependencyPropertyGenerator` | `Windows.UI.Xaml` |
-| Uno Platform 5.x, 6.x, or 7.x (WinUI API / Uno.WinUI) | `CommunityToolkit.Labs.WinUI.DependencyPropertyGenerator` (see target frameworks below) | `Microsoft.UI.Xaml` |
+| Uno Platform 5.x, 6.x, or 7.x (WinUI API / Uno.WinUI) | `CommunityToolkit.Labs.Uno.DependencyPropertyGenerator` (see target frameworks below) | `Microsoft.UI.Xaml` |
 
-Both packages expose the attribute in the `CommunityToolkit.WinUI` namespace. Install the package in the project that declares the generated properties, not just in an application that references that project.
+All packages expose the attribute in the `CommunityToolkit.WinUI` namespace. Install the package in the project that declares the generated properties, not just in an application that references that project.
 
 Use a compiler with Roslyn 4.12 or later, such as the .NET 9 SDK and Visual Studio 2022 version 17.12 or later. Partial properties require C# 13 or later. The compiler requirement does not mean your application must target .NET 9: the generator also supports the UWP and .NET target frameworks provided by the package.
 
@@ -426,7 +426,7 @@ This setting controls generation and analysis; it does not add references to ano
 
 Library authors can use the generator without taking a runtime dependency on the package's attribute assembly. Exclude the runtime library from the package reference and enable generation of internal helper types in the consuming project.
 
-Update your existing package reference as follows, replacing `PACKAGE_VERSION` with the version you have selected. Use the UWP package name instead for a UWP project:
+Update your existing package reference as follows, replacing `PACKAGE_VERSION` with the version you have selected. Use the UWP package name instead for a UWP project, and the Uno package name for an Uno project:
 
 ```xml
 <ItemGroup>
@@ -445,15 +445,15 @@ Do not combine embedded types with a reference to the package's runtime attribut
 
 ### Uno Platform
 
-The WinUI package includes attribute assemblies for Android, iOS, and Mac Catalyst, alongside its Windows targets. Mobile TFMs and platform versions follow the Toolkit's shared `MultiTarget` configuration; check the package's supported frameworks for the exact TFMs in a particular release. These mobile targets use Uno dependencies rather than Windows App SDK. Reference the package normally on compatible mobile targets; embedded mode is not required. The UWP package only includes UWP targets.
+The Uno package includes attribute assemblies for Android, iOS, and Mac Catalyst (the WinUI package only has the Windows App SDK target). Mobile TFMs and platform versions follow the Toolkit's shared `MultiTarget` configuration; check the package's supported frameworks for the exact TFMs in a particular release. These mobile targets use Uno dependencies rather than Windows App SDK. Reference the package normally on compatible mobile targets; embedded mode is not required. The UWP and WinUI packages only include Windows targets.
 
-Uno Platform projects must use the WinUI API (`Microsoft.UI.Xaml`) and the WinUI package.
+Uno Platform projects must use the WinUI API (`Microsoft.UI.Xaml`) and the Uno package.
 
 For an Uno project, use this package reference. The example uses the minimum supported C# version; keep a newer language version if your project already uses one.
 
 ```xml
 <ItemGroup>
-  <PackageReference Include="CommunityToolkit.Labs.WinUI.DependencyPropertyGenerator"
+  <PackageReference Include="CommunityToolkit.Labs.Uno.DependencyPropertyGenerator"
                     Version="PACKAGE_VERSION" />
 </ItemGroup>
 

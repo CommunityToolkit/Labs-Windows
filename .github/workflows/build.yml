@@ -347,9 +347,7 @@ jobs:
             ForEach-Object { Write-Host "Removing $($_.FullName)"; Remove-Item $_.FullName -Recurse -Force }
           dotnet --list-sdks
 
-      # The wasm, wpf and linuxgtk target frameworks compile to a plain net10.0 library and need no workload
-      # The wasm leg needs the wasm-tools workload: the all-components head links native assets (SkiaSharp via RivePlayer), or Uno.Wasm.Bootstrap fails with UNOWA0001.
-      # The other legs only need it for the mobile target frameworks. uwp, wasdk, wpf and linuxgtk need no workload.
+      # Only the mobile target frameworks need workloads: wasm, wpf and linuxgtk compile to a plain net10.0 library (RivePlayer packs without wasm-tools)
       - name: Run Uno Check to Install Dependencies
         if: ${{ matrix.ui == 'uno' && env.HAS_BUILDABLE_COMPONENTS == 'true' }}
         run: >
@@ -377,6 +375,16 @@ jobs:
       - name: Build and pack component packages
         if: ${{ env.HAS_BUILDABLE_COMPONENTS == 'true' }}
         run: ./tooling/Build-Toolkit-Components.ps1 -Components ${{ env.CHANGED_COMPONENTS_LIST }} -UIFramework ${{ matrix.ui }} ${{ env.VERSION_DATE != '' && format('-DateForVersion {0}', env.VERSION_DATE) || '' }} ${{ env.VERSION_PROPERTY != '' && format('-PreviewVersion "{0}"', env.VERSION_PROPERTY) || '' }} ${{ env.ENABLE_DIAGNOSTICS == 'true' && '-EnableBinlogs' || '' }} ${{ env.ENABLE_DIAGNOSTICS == 'true' && '-Verbose' || '' }} -BinlogOutput ./ -NupkgOutput ./ -Release
+
+      # Build-Toolkit-Components.ps1 ignores MSBuild exit codes: each buildable component must produce exactly one package in this leg
+      - name: Validate package count
+        if: ${{ env.HAS_BUILDABLE_COMPONENTS == 'true' }}
+        run: |
+          $expected = @($env:CHANGED_COMPONENTS_LIST -split ',' | Where-Object { $_ }).Count
+          $packages = @(Get-ChildItem -Path '*.nupkg')
+          Write-Host ('Expected {0} packages, found {1}:' -f $expected, $packages.Count)
+          $packages | ForEach-Object { Write-Host $_.Name }
+          if ($packages.Count -ne $expected) { throw 'Not every component produced a package' }
 
       - name: Validate package names
         if: ${{ env.VERSION_PROPERTY != '' && env.HAS_BUILDABLE_COMPONENTS == 'true' }}
