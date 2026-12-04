@@ -154,7 +154,7 @@ internal static class CSharpGeneratorTest<TGenerator>
         // Get all assembly references for the .NET TFM and ComputeSharp
         IEnumerable<MetadataReference> metadataReferences =
         [
-            .. Net80.References.All,
+            .. Net100.References.All,
             MetadataReference.CreateFromFile(typeof(Point).Assembly.Location),
             MetadataReference.CreateFromFile(typeof(ApplicationView).Assembly.Location),
             MetadataReference.CreateFromFile(typeof(DependencyProperty).Assembly.Location),

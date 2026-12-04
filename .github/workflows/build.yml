@@ -206,7 +206,7 @@ jobs:
         uses: microsoft/setup-msbuild@v2
         if: ${{ env.HAS_BUILDABLE_COMPONENTS == 'true' }}
         with:
-          vs-version: '[17.13,)'
+          vs-version: '[18.0,)'
           msbuild-architecture: x64
 
       # Generate full solution with all projects (sample gallery heads, components, tests)
@@ -340,7 +340,7 @@ jobs:
       - name: Add msbuild to PATH
         uses: microsoft/setup-msbuild@v2
         with:
-          vs-version: '[17.13,)'
+          vs-version: '[18.0,)'
           msbuild-architecture: x64
 
       - name: Determine scheduled release commit range
@@ -558,9 +558,12 @@ jobs:
 
       # Issue with Comment Links currently, see: https://github.com/mrlacey/CommentLinks/issues/38
       # See launch.json configuration file for analogous command we're emulating here to build LINK: ../../.vscode/launch.json:CommunityToolkit.App.Wasm.csproj
+      # This compile-only job doesn't install the wasm-tools workload. SkiaSharp.NativeAssets.WebAssembly (via RivePlayer) turns on native
+      # wasm linking, which Uno.Wasm.Bootstrap 10 requires the workload for (UNOWA0001), so skip that check: native assets aren't linked
+      # here, and the Windows wasm leg covers the full native build. Remove this if the job starts installing wasm-tools.
       - name: dotnet build
         working-directory: ./${{ env.HEADS_DIRECTORY }}/AllComponents/Wasm/
-        run: dotnet build /r /bl /p:UnoSourceGeneratorUseGenerationHost=true /p:UnoSourceGeneratorUseGenerationController=false
+        run: dotnet build /r /bl /p:UnoSourceGeneratorUseGenerationHost=true /p:UnoSourceGeneratorUseGenerationController=false /p:UnoSkipWasmToolsWorkloadValidation=true
   
       # TODO: Do we want to run tests here? Can we do that on linux easily?
 

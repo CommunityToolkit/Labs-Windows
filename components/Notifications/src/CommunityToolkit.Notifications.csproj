@@ -19,7 +19,7 @@
 
     <!-- This library doesn't need XAML support, so we can just target 17763 (also disable the UWP build tools) -->
     <UseUwpTools>false</UseUwpTools>
-    <UwpTargetFrameworks>net8.0-windows10.0.17763.0;net9.0-windows10.0.17763.0;</UwpTargetFrameworks>
+    <UwpTargetFrameworks>net10.0-windows10.0.17763.0;</UwpTargetFrameworks>
   </PropertyGroup>
 
   <!-- Sets this up as a toolkit component's source project -->

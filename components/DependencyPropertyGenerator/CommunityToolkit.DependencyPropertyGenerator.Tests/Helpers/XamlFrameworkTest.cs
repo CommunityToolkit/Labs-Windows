@@ -20,9 +20,9 @@ namespace CommunityToolkit.GeneratedDependencyProperty.Tests.Helpers;
 /// Runs generation and analysis against an independently referenced XAML framework.
 /// </summary>
 /// <remarks>
-/// Both compilations use .NET 8 reference assemblies to cover the oldest supported modern .NET target,
+/// Both compilations use .NET 10 reference assemblies, matching the target framework of the package under test,
 /// independently of the SDK running the tests. When raising that baseline, update both reference sets,
-/// the Basic.Reference.Assemblies.Net80 package reference, and the other test helpers together.
+/// the Basic.Reference.Assemblies.Net100 package reference, and the other test helpers together.
 /// </remarks>
 internal static class XamlFrameworkTest
 {
@@ -88,7 +88,7 @@ internal static class XamlFrameworkTest
         CSharpCompilation compilation = CSharpCompilation.Create(
             assemblyName,
             [CSharpSyntaxTree.ParseText(source, new CSharpParseOptions(LanguageVersion.CSharp13))],
-            Net80.References.All,
+            Net100.References.All,
             new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary));
 
         using MemoryStream stream = new();
@@ -108,7 +108,7 @@ internal static class XamlFrameworkTest
         CSharpCompilation compilation = CSharpCompilation.Create(
             "App",
             [CSharpSyntaxTree.ParseText(source, parseOptions)],
-            [.. Net80.References.All, frameworkReference],
+            [.. Net100.References.All, frameworkReference],
             new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary, nullableContextOptions: NullableContextOptions.Enable));
 
         GeneratorDriver driver = CSharpGeneratorDriver.Create(
