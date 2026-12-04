@@ -13,7 +13,7 @@ Component rules (packaging, packed generators) are in `.github/instructions/comp
 ## Build strictness differs by configuration
 - Only `Release` sets `TreatWarningsAsErrors` and `EnforceCodeStyleInBuild` (e.g. a missing license header, `IDE0073`, breaks Release); nullable warnings are errors in every configuration. A passing Debug build says nothing about CI: validate with `-p:Configuration=Release`.
 - Deliberately *not* errors in Release (root `Directory.Build.props`): `CS1591`/`CS1574` (Labs has no XML-doc requirement), `TKSMPL0013`/`TKSMPL0014` (underdeveloped samples), `CS0419`/`CS1570`, `NU1901`-`NU1904`. Fix other warnings in code rather than adding suppressions.
-- Component `src` projects are `IsAotCompatible` on net8.0+ (tooling props), so trim/AOT analyzer warnings are Release errors too.
+- Component `src` projects are `IsAotCompatible` on every non-netstandard TFM (all net10.0 now, tooling props), so trim/AOT analyzer warnings are Release errors too.
 
 ## Running scripts here
 - Run `tooling/*.ps1` from the repo root. Pass `-Launch $false` to the `Generate*` scripts and use explicit arguments. Do not run `GenerateAllSolution.bat` or a component's `OpenSolution.bat`: they open Visual Studio, and the former defaults to `all` MultiTargets, which needs the `uno-check` workloads.

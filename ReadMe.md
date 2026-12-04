@@ -53,8 +53,8 @@ git clone --recurse-submodules https://github.com/CommunityToolkit/Labs-Windows.
 
 ## Build Requirements
 
-- Visual Studio 2022 17.13 or later (UWP & Desktop Workloads for .NET), required to open the generated `.slnx` solutions
-- .NET 9 SDK
+- Visual Studio 2026 (18.0) or later (UWP & Desktop Workloads for .NET), required to open the generated `.slnx` solutions
+- .NET 10 SDK
 - Windows 10 SDK, version 2004 (10.0.19041.0)
 - Windows 10 21H1 (Build 19043) or greater
 - Run `dotnet tool restore` from the project root to install the repo's dotnet tools
