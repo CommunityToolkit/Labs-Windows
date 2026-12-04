@@ -1,7 +1,7 @@
 <!--
     WinUI 2 under UWP and WinUI 3 under WinAppSdk both use TargetFramework net*-windows10.*
     (use the 'IsUwp' and 'IsWinAppSdk' properties below to tell them apart)
-    However, under Uno-powered platforms, both WinUI 2 and 3 can share the same TargetFramework.
+    Uno-powered platforms use WinUI 3.
     
     MSBuild doesn't play nicely with this out of the box, so we've made it easy for you.
 
@@ -9,15 +9,15 @@
     For UWP / WinAppSDK / Uno packages, place the package references here.
 -->
 <Project>
-    <!-- WinUI 2 / UWP / Uno -->
-    <ItemGroup Condition="'$(IsUwp)' == 'true' OR ('$(IsUno)' == 'true' AND '$(WinUIMajorVersion)' == '2')">
+    <!-- WinUI 2 / UWP -->
+    <ItemGroup Condition="'$(IsUwp)' == 'true'">
         <PackageReference Include="CommunityToolkit.Uwp.Behaviors" Version="8.3.260402-preview2"/>
         <PackageReference Include="CommunityToolkit.Uwp.Extensions" Version="8.3.260402-preview2"/>
         <PackageReference Include="CommunityToolkit.Uwp.Helpers" Version="8.3.260402-preview2"/>
     </ItemGroup>
 
     <!-- WinUI 3 / WinAppSdk / Uno -->
-    <ItemGroup Condition="'$(IsWinAppSdk)' == 'true' OR ('$(IsUno)' == 'true' AND '$(WinUIMajorVersion)' == '3')">
+    <ItemGroup Condition="'$(IsWinAppSdk)' == 'true' OR '$(IsUno)' == 'true'">
         <PackageReference Include="CommunityToolkit.WinUI.Behaviors" Version="8.3.260402-preview2"/>
         <PackageReference Include="CommunityToolkit.WinUI.Extensions" Version="8.3.260402-preview2"/>
         <PackageReference Include="CommunityToolkit.WinUI.Helpers" Version="8.3.260402-preview2"/>

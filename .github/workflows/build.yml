@@ -62,7 +62,7 @@ jobs:
       - name: Check XAML Styling
         run: powershell -version 5.1 -command "./ApplyXamlStyling.ps1 -Passive" -ErrorAction Stop
 
-  # Build both Uno.UI/WinUI2/UWP and Uno.WinUI/WinUI3/WindowsAppSDK versions of our packages using a matrix
+  # Build the native UWP (WinUI 2) and WindowsAppSDK/Uno (WinUI 3) versions of our packages using a matrix
   build:
     needs: [Xaml-Style-Check]
     runs-on: windows-2025-large
@@ -71,15 +71,24 @@ jobs:
     strategy:
       fail-fast: false # prevent one matrix pipeline from being cancelled if one fails, we want them all to run to completion.
       matrix:
-        winui: [2, 3]
-        multitarget: ['uwp', 'wasdk', 'wasm', 'wpf', 'linuxgtk', 'macos', 'ios', 'android']
-        exclude:
-          # WinUI 2 not supported on wasdk
+        include:
+          # WinUI 2 is only supported on uwp, and WinUI 3 on wasdk and Uno
           - winui: 2
-            multitarget: wasdk
-          # WinUI 3 not supported on uwp
-          - winui: 3
             multitarget: uwp
+          - winui: 3
+            multitarget: wasdk
+          - winui: 3
+            multitarget: wasm
+          - winui: 3
+            multitarget: wpf
+          - winui: 3
+            multitarget: linuxgtk
+          - winui: 3
+            multitarget: macos
+          - winui: 3
+            multitarget: ios
+          - winui: 3
+            multitarget: android
 
     env:
       MULTI_TARGET_DIRECTORY: tooling/MultiTarget
@@ -197,14 +206,14 @@ jobs:
         uses: microsoft/setup-msbuild@v2
         if: ${{ env.HAS_BUILDABLE_COMPONENTS == 'true' }}
         with:
-          vs-version: '[17.9,)'
+          vs-version: '[17.13,)'
           msbuild-architecture: x64
 
       # Generate full solution with all projects (sample gallery heads, components, tests)
       - name: Generate solution with ${{ matrix.multitarget }} gallery, components and tests
         working-directory: ./
         if: ${{ env.HAS_BUILDABLE_COMPONENTS == 'true' }}
-        run: powershell -version 5.1 -command "./tooling/GenerateAllSolution.ps1 -MultiTargets ${{ matrix.multitarget }} ${{ env.ENABLE_DIAGNOSTICS == 'true' && ' -UseDiagnostics' || '' }} -Components ${{ env.CHANGED_COMPONENTS_LIST }} -WinUIMajorVersion ${{ matrix.winui }}" -ErrorAction Stop
+        run: powershell -version 5.1 -command "./tooling/GenerateAllSolution.ps1 -MultiTargets ${{ matrix.multitarget }} ${{ env.ENABLE_DIAGNOSTICS == 'true' && ' -UseDiagnostics' || '' }} -Components ${{ env.CHANGED_COMPONENTS_LIST }} -WinUIMajorVersion ${{ matrix.winui }} -Launch `$false" -ErrorAction Stop
 
       # Build solution
       - name: MSBuild (With diagnostics)
@@ -215,11 +224,11 @@ jobs:
           /m
           ${{ env.ENABLE_DIAGNOSTICS == 'true' && '/bl' || '' }}
           /v:${{ env.MSBUILD_VERBOSITY }}
-          CommunityToolkit.AllComponents.sln
+          CommunityToolkit.AllComponents.slnx
 
       - name: MSBuild
         if: ${{ env.ENABLE_DIAGNOSTICS == 'false' && env.HAS_BUILDABLE_COMPONENTS == 'true' }}
-        run: msbuild.exe CommunityToolkit.AllComponents.sln /restore /nowarn:MSB4011 -p:Configuration=Release
+        run: msbuild.exe CommunityToolkit.AllComponents.slnx /restore /nowarn:MSB4011 -p:Configuration=Release
 
       # Run tests
       - name: Setup VSTest Path
@@ -266,6 +275,7 @@ jobs:
     strategy:
       fail-fast: false # prevent one matrix pipeline from being cancelled if one fails, we want them all to run to completion.
       matrix:
+        # 0 = non-WinUI (netstandard), 2 = native UWP, 3 = WindowsAppSDK and Uno
         winui: [0, 2, 3]
 
     env:
@@ -330,7 +340,7 @@ jobs:
       - name: Add msbuild to PATH
         uses: microsoft/setup-msbuild@v2
         with:
-          vs-version: '[17.9,)'
+          vs-version: '[17.13,)'
           msbuild-architecture: x64
 
       - name: Determine scheduled release commit range

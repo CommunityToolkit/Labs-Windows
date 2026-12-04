@@ -15,18 +15,16 @@ namespace CommunityToolkit.GeneratedDependencyProperty.Tests;
 partial class Test_DependencyPropertyGenerator
 {
     [TestMethod]
-    [DataRow("Uno.UI", true, false, false)]
-    [DataRow("Uno.UI", true, true, false)]
-    [DataRow("Uno.WinUI", false, false, false)]
-    [DataRow("Uno.WinUI", false, true, false)]
-    [DataRow("Uno.UI", false, false, false)]
-    [DataRow("Uno.UI", false, true, false)]
-    [DataRow("Microsoft.WinUI", false, false, false)]
-    [DataRow("Uno.UI", true, false, true)]
-    [DataRow("Uno.UI", true, true, true)]
-    public async Task XamlFramework_ValidOwners_CompileAndDoNotWarn(string assemblyName, bool isInterface, bool renamedReference, bool useWindowsUIXaml)
+    [DataRow("Uno.UI", true, false)]
+    [DataRow("Uno.UI", true, true)]
+    [DataRow("Uno.WinUI", false, false)]
+    [DataRow("Uno.WinUI", false, true)]
+    [DataRow("Uno.UI", false, false)]
+    [DataRow("Uno.UI", false, true)]
+    [DataRow("Microsoft.WinUI", false, false)]
+    public async Task XamlFramework_ValidOwners_CompileAndDoNotWarn(string assemblyName, bool isInterface, bool renamedReference)
     {
-        string xamlNamespace = useWindowsUIXaml ? "Windows.UI.Xaml" : "Microsoft.UI.Xaml";
+        const string xamlNamespace = "Microsoft.UI.Xaml";
         PortableExecutableReference frameworkReference = XamlFrameworkTest.CreateFrameworkReference(
             assemblyName,
             isInterface,
@@ -90,11 +88,11 @@ partial class Test_DependencyPropertyGenerator
             }
             """;
 
-        Compilation compilation = XamlFrameworkTest.RunGenerator(source, frameworkReference, useWindowsUIXaml);
+        Compilation compilation = XamlFrameworkTest.RunGenerator(source, frameworkReference);
 
         XamlFrameworkTest.AssertEmits(compilation);
 
-        Assert.AreEqual(0, (await XamlFrameworkTest.GetAnalyzerDiagnosticsAsync(compilation, useWindowsUIXaml)).Length);
+        Assert.AreEqual(0, (await XamlFrameworkTest.GetAnalyzerDiagnosticsAsync(compilation)).Length);
 
         foreach (string ownerName in new[] { "DirectOwner", "ControlOwner", "IndirectOwner" })
         {

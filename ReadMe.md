@@ -53,11 +53,11 @@ git clone --recurse-submodules https://github.com/CommunityToolkit/Labs-Windows.
 
 ## Build Requirements
 
-- Visual Studio 2022 (UWP & Desktop Workloads for .NET)
+- Visual Studio 2022 17.13 or later (UWP & Desktop Workloads for .NET), required to open the generated `.slnx` solutions
 - .NET 9 SDK
 - Windows 10 SDK, version 2004 (10.0.19041.0)
 - Windows 10 21H1 (Build 19043) or greater
-- Run `dotnet tool restore` from the project root to install SlnGen
+- Run `dotnet tool restore` from the project root to install the repo's dotnet tools
 - Run build scripts from the [Developer Command Prompt for Visual Studio](https://learn.microsoft.com/visualstudio/ide/reference/command-prompt-powershell) or from elsewhere after adding `MSBuild.exe` to your PATH
 
 ## Adding a new Experiment
@@ -104,11 +104,9 @@ First ensure you've met the [Build Requirements](#build-requirements) or the bui
 
 Next you can build the main Sample App solution to see all the experiments currently available in this repository by running the `GenerateAllSolution.bat` script in the repo root. 
 
-Then just open the `CommunityToolkit.AllComponents.sln` solution in Visual Studio. You can run one of the project heads such as `CommunityToolkit.App.WinAppSdk` to run the sample app for that platform.
+Then just open the `CommunityToolkit.AllComponents.slnx` solution in Visual Studio. You can run one of the project heads such as `CommunityToolkit.App.WinAppSdk` to run the sample app for that platform.
 
-If you'd like to run a head beyond Wasm or the WinAppSDK, you'll need to run the `UseTargetFrameworks.ps1` script first in the `tooling/MultiTarget` directory. e.g. `.\UseTargetFrameworks.ps1 -targets all`
-
-If you'd like to test on Uno + Windows App SDK over Uno + UWP, run the `UseUnoWinUI.ps1` script. e.g. `.\UseUnoWinUI.ps1 -targets 3`
+By default the script enables all platforms: the solution contains the Windows App SDK and Wasm sample heads, and builds the component libraries for the other Uno Platform targets (which requires the workloads installed by `uno-check`). Pass a single platform to the script to limit this, e.g. `GenerateAllSolution.bat wasm`; to enable several, run `tooling\GenerateAllSolution.ps1 -MultiTargets wasm,wasdk` directly. WinUI 2 is only supported by native UWP, so to work with that use `GenerateAllSolution.bat uwp`.
 
 If there's a specific experiment you're interested in instead, you can navigate to its directory and open up it's individual solution to see samples specific to that feature. You can also read the next section to find out how to grab a pre-built NuGet package for each feature available here.
 
