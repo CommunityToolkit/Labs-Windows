@@ -279,11 +279,11 @@ Unimplemented partial hooks and their calls are removed by the C# compiler. Do n
 
 Local caching is an opt-in optimization for properties whose values are read and written exclusively through the generated CLR property. It stores the value in a compiler-generated backing field, avoids `GetValue` on reads, and skips equal-value writes.
 
-The current generator requires C# `preview` when `IsLocalCacheEnabled` is enabled, because the generated implementation uses the `field` keyword:
+The generator requires C# 14 or later when `IsLocalCacheEnabled` is enabled, because the generated implementation uses the `field` keyword. On compilers older than C# 14, `preview` also works:
 
 ```xml
 <PropertyGroup>
-  <LangVersion>preview</LangVersion>
+  <LangVersion>14.0</LangVersion>
 </PropertyGroup>
 ```
 
@@ -493,7 +493,7 @@ Additional code fixes offer **Declare dependency property as field** and **Decla
 | --- | --- |
 | `WCTDPCFG0002`, or partial properties have no generated implementation | Use Roslyn 4.12 or later, ensure the generator package is referenced by the declaring project, and check earlier build diagnostics. |
 | `WCTDPG0006` | Select C# 13 or later. |
-| `WCTDPG0007` | Select `preview` when using local caching. |
+| `WCTDPG0007` | Select C# 14 or later when using local caching. |
 | `WCTDPG0001` through `WCTDPG0005`, or `WCTDPG0012` | Use an incomplete instance partial property with `get; set;`, a supported property type, and a partial owner deriving from the correct `DependencyObject`. |
 | `WCTDPG0008` | Avoid a property named `Property` with type `object` or `DependencyPropertyChangedEventArgs`, which would cause generated hook name collisions. |
 | `WCTDPG0009`, `WCTDPG0024`, or `WCTDPG0025` | Make the declared nullability contract consistent with defaults and accessor implementations. |

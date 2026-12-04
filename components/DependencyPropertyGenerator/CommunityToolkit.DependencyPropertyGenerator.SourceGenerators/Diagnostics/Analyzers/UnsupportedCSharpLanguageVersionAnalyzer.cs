@@ -22,7 +22,7 @@ public sealed class UnsupportedCSharpLanguageVersionAnalyzer : DiagnosticAnalyze
     public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics { get; } =
     [
         PropertyDeclarationRequiresCSharp13,
-        LocalCachingRequiresCSharpPreview
+        LocalCachingRequiresCSharp14
     ];
 
     /// <inheritdoc/>
@@ -33,8 +33,8 @@ public sealed class UnsupportedCSharpLanguageVersionAnalyzer : DiagnosticAnalyze
 
         context.RegisterCompilationStartAction(static context =>
         {
-            // If we're using C# 'preview', we'll never emit any errors
-            if (context.Compilation.IsLanguageVersionPreview())
+            // If we're using C# 14 or greater, we'll never emit any errors
+            if (context.Compilation.HasLanguageVersionAtLeastEqualToCSharp14())
             {
                 return;
             }
@@ -55,10 +55,10 @@ public sealed class UnsupportedCSharpLanguageVersionAnalyzer : DiagnosticAnalyze
                 bool isLocalCachingEnabled = attributeData.GetNamedArgument("IsLocalCacheEnabled", defaultValue: false);
 
                 // Emit only up to one diagnostic, for whichever the highest required C# version would be
-                if (isLocalCachingEnabled && !context.Compilation.IsLanguageVersionPreview())
+                if (isLocalCachingEnabled && !context.Compilation.HasLanguageVersionAtLeastEqualToCSharp14())
                 {
                     context.ReportDiagnostic(Diagnostic.Create(
-                        LocalCachingRequiresCSharpPreview,
+                        LocalCachingRequiresCSharp14,
                         attributeData.GetLocation(),
                         propertySymbol));
                 }

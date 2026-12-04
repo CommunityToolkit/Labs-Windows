@@ -515,7 +515,7 @@ public class Test_Analyzers
     [TestMethod]
     [DataRow(LanguageVersion.CSharp10)]
     [DataRow(LanguageVersion.CSharp13)]
-    public async Task UnsupportedCSharpLanguageVersionAnalyzer_CSharp10_RequiresPreview_Warns(LanguageVersion languageVersion)
+    public async Task UnsupportedCSharpLanguageVersionAnalyzer_LocalCaching_RequiresCSharp14_Warns(LanguageVersion languageVersion)
     {
         const string source = """
             using CommunityToolkit.WinUI;
