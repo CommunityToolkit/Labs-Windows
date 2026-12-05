@@ -43,7 +43,7 @@ jobs:
     steps:
       # Checks-out your repository under $GITHUB_WORKSPACE, so your job can access it
       - name: Checkout Repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           submodules: recursive
           ref: ${{ github.sha }}
@@ -51,7 +51,7 @@ jobs:
           fetch-tags: true
 
       - name: Install .NET SDK
-        uses: actions/setup-dotnet@v4
+        uses: actions/setup-dotnet@v6
         with:
           global-json-file: global.json
 
@@ -119,7 +119,7 @@ jobs:
 
       # Checks-out your repository under $GITHUB_WORKSPACE, so your job can access it
       - name: Checkout Repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           submodules: recursive
           ref: ${{ github.sha }}
@@ -145,7 +145,7 @@ jobs:
 
       - name: Configure Pagefile
         if: ${{ env.ENABLE_DIAGNOSTICS == 'true' && env.HAS_BUILDABLE_COMPONENTS == 'true' }}
-        uses: al-cheb/configure-pagefile-action@v1.4
+        uses: al-cheb/configure-pagefile-action@v1.5
         with:
           minimum-size: 32GB
           maximum-size: 32GB
@@ -162,7 +162,7 @@ jobs:
 
       - name: Install .NET SDK
         if: ${{ env.ENABLE_DIAGNOSTICS == 'true' && env.HAS_BUILDABLE_COMPONENTS == 'true' }}
-        uses: actions/setup-dotnet@v4
+        uses: actions/setup-dotnet@v6
         with:
           global-json-file: global.json
 
@@ -205,7 +205,7 @@ jobs:
           --verbose
           
       - name: Add msbuild to PATH
-        uses: microsoft/setup-msbuild@v2
+        uses: microsoft/setup-msbuild@v3
         if: ${{ env.HAS_BUILDABLE_COMPONENTS == 'true' }}
         with:
           vs-version: '[18.0,)'
@@ -234,7 +234,10 @@ jobs:
 
       # Run tests
       - name: Setup VSTest Path
-        uses: darenm/setup-vstest@3a16d909a1f3bbc65b52f8270d475d905e7d3e44
+        if: ${{ (matrix.multitarget == 'uwp' || matrix.multitarget == 'wasdk') && env.HAS_BUILDABLE_COMPONENTS == 'true' }}
+        shell: pwsh
+        working-directory: ./
+        run: ./tooling/Add-VSTestToPath.ps1
 
       - name: Run component tests against ${{ matrix.multitarget }}
         if: ${{ (matrix.multitarget == 'uwp' || matrix.multitarget == 'wasdk') && env.HAS_BUILDABLE_COMPONENTS == 'true' }}
@@ -242,7 +245,7 @@ jobs:
         run:  vstest.console.exe ./tooling/**/CommunityToolkit.Tests.${{ matrix.multitarget }}.build.appxrecipe /Framework:FrameworkUap10 /logger:"trx;LogFileName=${{ matrix.multitarget }}.trx" /Blame
 
       - name: Artifact - Diagnostic Logs
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         if: ${{ (env.ENABLE_DIAGNOSTICS == 'true' || env.COREHOST_TRACE != '') && always() }}
         with:
           name: build-logs-${{ matrix.multitarget }}-winui${{ matrix.winui }}
@@ -250,7 +253,7 @@ jobs:
 
       # https://github.com/dorny/paths-filter#custom-processing-of-changed-files
       - name: Detect If any Dump Files
-        uses: dorny/paths-filter@v2.11.1
+        uses: dorny/paths-filter@v4
         id: filter
         with:
           list-files: shell
@@ -259,7 +262,7 @@ jobs:
               - added: '${{ github.workspace }}/CrashDumps/*.dmp'
               
       - name: Artifact - WER crash dumps
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         if: ${{ steps.filter.outputs.dump == 'true' && (env.ENABLE_DIAGNOSTICS == 'true' || env.COREHOST_TRACE != '') && always() }}
         with:
           name: CrashDumps-${{ matrix.platform }}
@@ -291,7 +294,7 @@ jobs:
 
       # Checks-out your repository under $GITHUB_WORKSPACE, so your job can access it
       - name: Checkout Repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           submodules: recursive
           ref: ${{ github.sha }}
@@ -299,7 +302,7 @@ jobs:
           fetch-tags: true
 
       - name: Install .NET SDK
-        uses: actions/setup-dotnet@v4
+        uses: actions/setup-dotnet@v6
         with:
           global-json-file: global.json
 
@@ -365,7 +368,7 @@ jobs:
           --verbose
 
       - name: Add msbuild to PATH
-        uses: microsoft/setup-msbuild@v2
+        uses: microsoft/setup-msbuild@v3
         if: ${{ env.HAS_BUILDABLE_COMPONENTS == 'true' }}
         with:
           vs-version: '[18.0,)'
@@ -408,7 +411,7 @@ jobs:
           dotnet nuget push "**/*.nupkg" --api-key dummy --source LabsFeed --skip-duplicate
 
       - name: Upload Package List
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         if: ${{ (env.IS_PR == 'false' || github.event.pull_request.head.repo.full_name != github.repository) && env.HAS_BUILDABLE_COMPONENTS == 'true' }}
         with:
           name: nuget-list-${{ matrix.ui }}
@@ -418,7 +421,7 @@ jobs:
 
       # if we're not doing a PR build (or it's a PR from a fork) then we upload our packages so we can sign as a separate job or have available to test.
       - name: Upload Packages as Artifacts
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         if: ${{ (env.IS_PR == 'false' || github.event.pull_request.head.repo.full_name != github.repository) && env.HAS_BUILDABLE_COMPONENTS == 'true' }}
         with:
           name: nuget-packages-${{ matrix.ui }}
@@ -427,7 +430,7 @@ jobs:
             ./*.nupkg
           
       - name: Artifact - Diagnostic Logs
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         if: ${{ (env.ENABLE_DIAGNOSTICS == 'true' || env.COREHOST_TRACE != '') && always() }}
         with:
           name: package-logs-${{ matrix.ui }}
@@ -447,20 +450,20 @@ jobs:
 
     steps:
       - name: Install .NET SDK
-        uses: actions/setup-dotnet@v4
+        uses: actions/setup-dotnet@v6
         with:
           dotnet-version: ${{ env.DOTNET_VERSION }}
 
       # A leg that had no buildable components uploads no artifacts: the patterns below don't fail then, and the steps that follow are skipped.
       - name: Download Package List
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           pattern: nuget-list-${{ matrix.ui }}
           path: ./
           merge-multiple: true
   
       - name: Download built packages for ${{ matrix.ui }}
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           pattern: nuget-packages-${{ matrix.ui }}
           path: ./packages
@@ -497,7 +500,7 @@ jobs:
           dotnet nuget push "**/*.nupkg" --api-key dummy --source MainLatest --skip-duplicate
 
       - name: Upload Signed Packages as Artifacts (for release)
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         if: ${{ (startsWith(github.ref, 'refs/heads/rel/') || startsWith(github.ref, 'refs/tags/')) && hashFiles('packages/**/*.nupkg') != '' }}
         with:
           name: signed-nuget-packages-${{ matrix.ui }}
@@ -521,12 +524,12 @@ jobs:
 
     steps:
       - name: Install .NET SDK
-        uses: actions/setup-dotnet@v4
+        uses: actions/setup-dotnet@v6
         with:
           dotnet-version: ${{ env.DOTNET_VERSION }}
 
       - name: Download signed packages for ${{ matrix.ui }}
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           pattern: signed-nuget-packages-${{ matrix.ui }}
           path: ./packages
@@ -535,7 +538,7 @@ jobs:
       - name: NuGet login (OIDC trusted publishing)
         if: ${{ hashFiles('packages/**/*.nupkg') != '' }}
         id: login
-        uses: NuGet/login@8d196754b4036150537f80ac539e15c2f1028841 # v1
+        uses: NuGet/login@v1
         with:
           user: ${{ secrets.NUGET_USER }} # nuget.org profile name (not email)
 
@@ -558,7 +561,7 @@ jobs:
     steps:
       # Checks-out your repository under $GITHUB_WORKSPACE, so your job can access it
       - name: Checkout Repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           submodules: recursive
           ref: ${{ github.sha }}
@@ -566,7 +569,7 @@ jobs:
           fetch-tags: true
 
       - name: Install .NET SDK
-        uses: actions/setup-dotnet@v4
+        uses: actions/setup-dotnet@v6
         with:
           global-json-file: global.json
 
@@ -598,7 +601,7 @@ jobs:
       # TODO: Do we want to run tests here? Can we do that on linux easily?
 
       - name: Artifact - Diagnostic Logs
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         if: ${{ (env.ENABLE_DIAGNOSTICS == 'true' || env.COREHOST_TRACE != '') && always() }}
         with:
           name: linux-logs
