@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for more information.
 
 using Windows.System;
+using WinRT;
 
 namespace CommunityToolkit.WinUI.Controls;
 
@@ -61,6 +62,7 @@ public partial class TokenView : ListViewBase
 #endif
     }
 
+    [DynamicWindowsRuntimeCast(typeof(ButtonBase))]
     private void ScrollViewer_Loaded(object sender, RoutedEventArgs e)
     {
         if (_tokenViewScroller != null)

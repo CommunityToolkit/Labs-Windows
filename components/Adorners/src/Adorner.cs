@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for more information.
 
 using CommunityToolkit.WinUI.Helpers;
+using WinRT;
 
 namespace CommunityToolkit.WinUI;
 
@@ -35,6 +36,7 @@ public partial class Adorner : ContentControl
         }
     }
 
+    [DynamicWindowsRuntimeCast(typeof(FrameworkElement))]
     private void OnAdornedElementChanged(UIElement? oldvalue, UIElement? newvalue)
     {
         if (oldvalue is not null

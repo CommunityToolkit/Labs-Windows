@@ -2,6 +2,8 @@
 // The .NET Foundation licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for more information.
 
+using WinRT;
+
 namespace CommunityToolkit.WinUI.Controls;
 
 [ContentProperty(Name = nameof(Content))]
@@ -26,6 +28,7 @@ public partial class TokenItem : ListViewItem
         this.DefaultStyleKey = typeof(TokenItem);
     }
 
+    [DynamicWindowsRuntimeCast(typeof(ButtonBase))]
     protected override void OnApplyTemplate()
     {
         base.OnApplyTemplate();

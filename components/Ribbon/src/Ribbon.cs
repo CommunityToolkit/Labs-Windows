@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for more information.
 
 using System.Collections.Specialized;
+using WinRT;
 
 namespace CommunityToolkit.WinUI.Controls;
 
@@ -100,6 +101,7 @@ public sealed partial class Ribbon : Control
     /// </summary>
     public FlyoutBase? OptionsFlyout
     {
+        [DynamicWindowsRuntimeCast(typeof(FlyoutBase))]
         get => (FlyoutBase?)GetValue(OptionsFlyoutProperty);
         set => SetValue(OptionsFlyoutProperty, value);
     }
@@ -124,6 +126,9 @@ public sealed partial class Ribbon : Control
 
     public IList<UIElement> Items => _items;
 
+    [DynamicWindowsRuntimeCast(typeof(Panel))]
+    [DynamicWindowsRuntimeCast(typeof(ButtonBase))]
+    [DynamicWindowsRuntimeCast(typeof(ScrollViewer))]
     protected override void OnApplyTemplate()
     {
         _panel = GetTemplateChild(PanelTemplatePart) as Panel;
@@ -160,6 +165,7 @@ public sealed partial class Ribbon : Control
         UpdateOptionsFlyoutState();
     }
 
+    [DynamicWindowsRuntimeCast(typeof(UIElement))]
     private void OnItemsCollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
     {
         if (_panel is null)

@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for more information.
 
 using Markdig.Syntax.Inlines;
+using WinRT;
 
 namespace CommunityToolkit.WinUI.Controls.TextElements;
 
@@ -15,10 +16,13 @@ internal class MyAutolinkInline : IAddChild
 
     public event TypedEventHandler<Hyperlink, HyperlinkClickEventArgs>? ClickEvent
     {
+        [DynamicWindowsRuntimeCast(typeof(Hyperlink))]
         add
         {
             ((Hyperlink)TextElement).Click += value;
         }
+
+        [DynamicWindowsRuntimeCast(typeof(Hyperlink))]
         remove
         {
             ((Hyperlink)TextElement).Click -= value;
@@ -36,6 +40,8 @@ internal class MyAutolinkInline : IAddChild
         };
     }
 
+    [DynamicWindowsRuntimeCast(typeof(Hyperlink))]
+    [DynamicWindowsRuntimeCast(typeof(Run))]
     public void AddChild(IAddChild child)
     {
         try

@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for more information.
 
 using System.Diagnostics.CodeAnalysis;
+using WinRT;
 
 namespace CommunityToolkit.WinUI.Controls;
 
@@ -45,6 +46,7 @@ public partial class TokenView : ListViewBase
         return item is TokenItem;
     }
 
+    [DynamicWindowsRuntimeCast(typeof(ScrollViewer))]
     protected override void OnApplyTemplate()
     {
         base.OnApplyTemplate();

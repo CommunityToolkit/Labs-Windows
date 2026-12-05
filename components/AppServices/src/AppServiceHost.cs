@@ -17,6 +17,7 @@ using Windows.Foundation.Collections;
 using Windows.Foundation.Metadata;
 using Windows.System.Profile;
 using Windows.UI.Core.Preview;
+using WinRT;
 
 #pragma warning disable CA1068
 
@@ -101,6 +102,7 @@ public abstract class AppServiceHost
     /// </code>
     /// </para>
     /// </remarks>
+    [DynamicWindowsRuntimeCast(typeof(AppServiceTriggerDetails))]
     public bool OnBackgroundActivated(BackgroundActivatedEventArgs args)
     {
         IBackgroundTaskInstance backgroundTaskInstance = args.TaskInstance;
@@ -432,6 +434,7 @@ public abstract class AppServiceHost
     /// <param name="timeout">The timeout duration.</param>
     /// <returns>The result for the request.</returns>
     /// <exception cref="AppServiceException">Thrown if the request fails.</exception>
+    [DynamicWindowsRuntimeCast(typeof(ValueSet))]
     private async Task<T?> SendAppServiceRequestAsync<T>(
         string commandName,
         ValueSet args,
@@ -640,6 +643,7 @@ public abstract class AppServiceHost
         /// <exception cref="InvalidOperationException">Thrown if an <see cref="IProgress{T}"/> instance has already been registered on this request.</exception>
         /// <remarks>A request can only have a single <see cref="IProgress{T}"/> object associated with it.</remarks>
         [MemberNotNull(nameof(_progress))]
+        [DynamicWindowsRuntimeCast(typeof(ValueSet))]
         public AppServiceRequest WithProgress<TSerializer, TResult>(TSerializer serializer, IProgress<TResult?> progress)
              where TSerializer : IValueSetSerializer<TResult>
         {

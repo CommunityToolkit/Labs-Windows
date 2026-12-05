@@ -17,6 +17,8 @@ using Windows.UI.Xaml.Hosting;
 using Windows.UI.Xaml.Media.Animation;
 #endif
 
+using WinRT;
+
 namespace CommunityToolkit.WinUI;
 
 /// <summary>
@@ -87,6 +89,7 @@ public sealed partial class TransitionHelper
         return animatedElements;
     }
 
+    [DynamicWindowsRuntimeCast(typeof(UIElement))]
     private static bool IsNotVisible(DependencyObject element)
     {
         if (element is not UIElement target
@@ -174,6 +177,7 @@ public sealed partial class TransitionHelper
         }
     }
 
+    [DynamicWindowsRuntimeCast(typeof(InsetClip))]
     private static void RestoreElement(UIElement animatedElement)
     {
         ElementCompositionPreview.SetIsTranslationEnabled(animatedElement, true);

@@ -4,6 +4,7 @@
 
 using HtmlAgilityPack;
 using Markdig.Syntax;
+using WinRT;
 
 namespace CommunityToolkit.WinUI.Controls.TextElements;
 
@@ -89,6 +90,7 @@ internal class MyHeading : IAddChild
         };
     }
 
+    [DynamicWindowsRuntimeCast(typeof(Inline))]
     public void AddChild(IAddChild child)
     {
         if (child.TextElement is Inline inlineChild)

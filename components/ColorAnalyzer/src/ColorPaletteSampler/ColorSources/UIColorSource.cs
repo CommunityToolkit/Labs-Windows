@@ -5,6 +5,7 @@
 #if !HAS_UNO
 
 using System.Numerics;
+using WinRT;
 
 namespace CommunityToolkit.WinUI.Helpers;
 
@@ -24,6 +25,7 @@ public class UIColorSource : ColorSource
     /// </summary>
     public UIElement? Source
     {
+        [DynamicWindowsRuntimeCast(typeof(UIElement))]
         get => (UIElement)GetValue(SourceProperty);
         set => SetValue(SourceProperty, value);
     }

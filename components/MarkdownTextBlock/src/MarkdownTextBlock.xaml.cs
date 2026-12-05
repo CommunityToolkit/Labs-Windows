@@ -9,6 +9,7 @@ using CommunityToolkit.WinUI.Controls.Renderers.ObjectRenderers.Inlines;
 using CommunityToolkit.WinUI.Controls.TextElements;
 using Markdig;
 using Markdig.Syntax;
+using WinRT;
 
 namespace CommunityToolkit.WinUI.Controls;
 
@@ -56,6 +57,7 @@ public partial class MarkdownTextBlock : Control
         _document = new MyFlowDocument();
     }
 
+    [DynamicWindowsRuntimeCast(typeof(Grid))]
     protected override void OnApplyTemplate()
     {
         base.OnApplyTemplate();

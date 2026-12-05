@@ -5,6 +5,7 @@
 using Microsoft.Xaml.Interactivity;
 
 using CommunityToolkit.WinUI.Animations;
+using WinRT;
 
 namespace CommunityToolkit.WinUI;
 
@@ -43,6 +44,7 @@ public sealed partial class StartTransitionAction : DependencyObject, IAction
     /// </summary>
     public FrameworkElement Source
     {
+        [DynamicWindowsRuntimeCast(typeof(FrameworkElement))]
         get
         {
             return (FrameworkElement)this.GetValue(SourceProperty);
@@ -68,6 +70,7 @@ public sealed partial class StartTransitionAction : DependencyObject, IAction
     /// </summary>
     public FrameworkElement Target
     {
+        [DynamicWindowsRuntimeCast(typeof(FrameworkElement))]
         get
         {
             return (FrameworkElement)this.GetValue(TargetProperty);

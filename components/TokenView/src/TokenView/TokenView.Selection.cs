@@ -6,6 +6,8 @@
 // The .NET Foundation licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for more information.
 
+using WinRT;
+
 namespace CommunityToolkit.WinUI.Controls;
 
 public partial class TokenView : ListViewBase
@@ -15,6 +17,8 @@ public partial class TokenView : ListViewBase
         Next,
         Previous
     }
+
+    [DynamicWindowsRuntimeCast(typeof(DependencyObject))]
     private bool MoveFocus(MoveDirection direction)
     {
         bool retVal = false;

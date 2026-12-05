@@ -4,6 +4,7 @@
 
 using HtmlAgilityPack;
 using Markdig.Syntax.Inlines;
+using WinRT;
 
 namespace CommunityToolkit.WinUI.Controls.TextElements;
 
@@ -60,6 +61,11 @@ internal class MyHyperlink : IAddChild
         };
     }
 
+#if !WINAPPSDK
+    [DynamicWindowsRuntimeCast(typeof(Windows.UI.Xaml.Documents.Inline))]
+#else
+    [DynamicWindowsRuntimeCast(typeof(Microsoft.UI.Xaml.Documents.Inline))]
+#endif
     public void AddChild(IAddChild child)
     {
 #if !WINAPPSDK

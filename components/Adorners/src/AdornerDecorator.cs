@@ -2,6 +2,8 @@
 // The .NET Foundation licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for more information.
 
+using WinRT;
+
 namespace CommunityToolkit.WinUI;
 
 /// <summary>
@@ -18,6 +20,7 @@ public sealed partial class AdornerDecorator : Control
     /// </summary>
     public UIElement Child
     {
+        [DynamicWindowsRuntimeCast(typeof(UIElement))]
         get { return (UIElement)GetValue(ContentProperty); }
         set { SetValue(ContentProperty, value); }
     }

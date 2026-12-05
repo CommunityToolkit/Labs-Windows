@@ -5,6 +5,7 @@
 using CommunityToolkit.WinUI.Controls;
 using Microsoft.UI;
 using Windows.UI;
+using WinRT;
 
 #if !WINAPPSDK
 using FontWeights = Windows.UI.Text.FontWeights;
@@ -301,6 +302,12 @@ public abstract partial class MarkdownTextBlockCustomThemeSampleBase : Page
         set => SetValue(ListGutterWidthProperty, value);
     }
 
+    [DynamicWindowsRuntimeCast(typeof(Brush))]
+    private static Brush GetBrushResource(string key)
+    {
+        return (Brush)Application.Current.Resources[key];
+    }
+
     // Static lookup arrays
     public static Brush[] HeadingColors { get; } = new Brush[]
     {
@@ -309,7 +316,7 @@ public abstract partial class MarkdownTextBlockCustomThemeSampleBase : Page
         new SolidColorBrush(Colors.MediumSeaGreen),
         new SolidColorBrush(Colors.Gold),
         new SolidColorBrush(Colors.Orchid),
-        (Brush)Application.Current.Resources["TextFillColorPrimaryBrush"]
+        GetBrushResource("TextFillColorPrimaryBrush")
     };
 
     public static Brush[] InlineCodeColors { get; } = new Brush[]
@@ -318,7 +325,7 @@ public abstract partial class MarkdownTextBlockCustomThemeSampleBase : Page
         new SolidColorBrush(Colors.Coral),
         new SolidColorBrush(Colors.LimeGreen),
         new SolidColorBrush(Colors.DeepSkyBlue),
-        (Brush)Application.Current.Resources["TextFillColorPrimaryBrush"]
+        GetBrushResource("TextFillColorPrimaryBrush")
     };
 
     public static Brush[] CodeBackgroundColors { get; } = new Brush[]
@@ -327,7 +334,7 @@ public abstract partial class MarkdownTextBlockCustomThemeSampleBase : Page
         new SolidColorBrush(Color.FromArgb(30, 50, 50, 80)),
         new SolidColorBrush(Color.FromArgb(40, 0, 0, 0)),
         new SolidColorBrush(Color.FromArgb(40, 50, 150, 50)),
-        (Brush)Application.Current.Resources["ExpanderHeaderBackground"]
+        GetBrushResource("ExpanderHeaderBackground")
     };
 
     public static Brush[] CodeBorderColors { get; } = new Brush[]
