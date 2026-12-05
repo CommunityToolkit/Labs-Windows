@@ -19,6 +19,8 @@ You can find the corresponding `CommunityToolkit.Labs` packages in our Azure Dev
 
 > <https://pkgs.dev.azure.com/dotnet/CommunityToolkit/_packaging/CommunityToolkit-Labs/nuget/v3/index.json>
 
+Each UI framework has its own packages: `CommunityToolkit.Labs.Uwp.*` (UWP / WinUI 2), `CommunityToolkit.Labs.WinUI.*` (Windows App SDK) and `CommunityToolkit.Labs.Uno.*` (Uno Platform: WebAssembly, desktop, Android, iOS and Mac Catalyst). An app that targets both Uno and Windows (e.g. a single-project Uno app with a `net10.0-windows10.*` target) should reference the `Uno` packages only for its Uno targets and the `WinUI` ones for its Windows target.
+
 If you find an experiment useful, please up-vote 👍 its corresponding issue and comment with any feedback. Each experiment has an issue assigned to it with the `experiment` label for tracking. Please file any feedback or issues about that experiment on that singular issue. For any other questions or concerns, please [open a Discussion](https://github.com/CommunityToolkit/Labs-Windows/discussions).
 
 Otherwise, you can clone the repo, open the `components` directory, navigate within the folder for a particular experiment and open up it's solution file in Visual Studio. Run one of the project heads (_ExperimentName.Wasm/WinAppSDK_) to see its samples.

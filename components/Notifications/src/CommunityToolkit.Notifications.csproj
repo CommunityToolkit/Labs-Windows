@@ -15,7 +15,6 @@
     <Nullable>disable</Nullable>
     <HasWindowsUIXaml>false</HasWindowsUIXaml>
     <HasWinUI>false</HasWinUI>
-    <EnableXamlCompilerMismatchedTfmUnoWorkaround>false</EnableXamlCompilerMismatchedTfmUnoWorkaround>
 
     <!-- This library doesn't need XAML support, so we can just target 17763 (also disable the UWP build tools) -->
     <UseUwpTools>false</UseUwpTools>

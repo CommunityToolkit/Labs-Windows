@@ -14,7 +14,7 @@ Run everything from the repo root (the scripts use `./tooling/...` relative to t
 
 ## 1. Pick what to build
 - Components touched by your commits: `./tooling/Get-Changed-Components.ps1 origin/main HEAD` (committed changes only; a benign `couldn't find remote ref origin/main` on stderr is not a failure). It returns `all` when anything outside `components/` changed or nothing under it did.
-- Which of them a leg can build, and always do this for `all`: `$c = ./tooling/MultiTarget/Filter-Supported-Components.ps1 -Components A,B -MultiTargets uwp -WinUIMajorVersion 2`. Pass the result as `-Components $c` below. Unfiltered `all` generates test imports for components the leg does not support (e.g. `RivePlayer` in the `wasdk` test head) and breaks the build; CI always filters.
+- Which of them a leg can build, and always do this for `all`: `$c = ./tooling/MultiTarget/Filter-Supported-Components.ps1 -Components A,B -MultiTargets uwp -WinUIMajorVersion 2` (CI's `package` job uses `-MultiTargets all -UIFramework <leg>`). Pass the result as `-Components $c` below. Unfiltered `all` generates test imports for components the leg does not support (e.g. `RivePlayer` in the `wasdk` test head) and breaks the build; CI always filters.
 - A root/props/workflow/pointer change affects every component, so filter `all` per leg, and also pack `Extensions.DependencyInjection` and `AppServices` (step 4).
 
 ## 2. Build a leg (repeat per leg)
@@ -49,7 +49,7 @@ msbuild.exe CommunityToolkit.AllComponents.slnx /restore /nowarn:MSB4011 -p:Conf
 New-Item -ItemType Directory -Force artifacts\nupkg | Out-Null
 ./tooling/Build-Toolkit-Components.ps1 -MultiTargets uwp -Components Shimmer -WinUIMajorVersion 2 -PreviewVersion pull-1.2 -NupkgOutput artifacts\nupkg -Release
 ```
-The output directory must exist, and the script ignores MSBuild exit codes: confirm a new `CommunityToolkit.Labs.Uwp.Controls.Shimmer.<Major>.<Minor>.<yyMMdd>-pull-1.2.nupkg`. CI packs `-MultiTargets all` once per `-WinUIMajorVersion` 0, 2 and 3. netstandard libraries are only compiled by this step, and a plain `-MultiTargets uwp` run skips them: use `-Components AppServices -MultiTargets uwp,netstandard -WinUIMajorVersion 2` and `-Components Extensions.DependencyInjection -MultiTargets netstandard -WinUIMajorVersion 0`.
+The output directory must exist, and the script ignores MSBuild exit codes: confirm a new `CommunityToolkit.Labs.Uwp.Controls.Shimmer.<Major>.<Minor>.<yyMMdd>-pull-1.2.nupkg`. CI packs once per UI framework, `-UIFramework none|uwp|winui|uno`, each with its own packages (`CommunityToolkit.Labs.Uwp.*`, `.WinUI.*`, `.Uno.*`); `-MultiTargets all -WinUIMajorVersion 3` throws because it spans `winui` and `uno`. The `uno` set needs the mobile workloads, or `-ExcludeMultiTargets android,ios,macos`. Check a package with `./tooling/Test-Toolkit-Package.ps1 -Path artifacts\nupkg -PackageId <id> -LibFolders <folders>`. netstandard libraries are only compiled by this step, and a plain `-MultiTargets uwp` run skips them: use `-Components AppServices -UIFramework uwp` and `-Components Extensions.DependencyInjection -UIFramework none`.
 
 ## 5. XAML style
 `./ApplyXamlStyling.ps1` formats uncommitted files from `git status`; `-Main` checks the committed diff against `origin/main`. CI runs `-Passive` over all `.xaml`, skipping only `bin`/`obj`, so delete generated `components\*\heads` (step 6) before running it.
