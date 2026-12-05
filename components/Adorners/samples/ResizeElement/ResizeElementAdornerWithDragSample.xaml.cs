@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for more information.
 
 using CommunityToolkit.Mvvm.ComponentModel;
+using WinRT;
 
 namespace AdornersExperiment.Samples.ResizeElement;
 
@@ -20,6 +21,7 @@ public sealed partial class ResizeElementAdornerWithDragSample : Page
         this.InitializeComponent();
     }
 
+    [DynamicWindowsRuntimeCast(typeof(FrameworkElement))]
     private void Image_PointerPressed(object sender, PointerRoutedEventArgs e)
     {
         // Select the tapped image and place in front of the other.

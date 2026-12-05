@@ -2,6 +2,7 @@
 // The .NET Foundation licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for more information.
 
+using WinRT;
 #if !WINAPPSDK
 using FontWeight = Windows.UI.Text.FontWeight;
 using FontWeights = Windows.UI.Text.FontWeights;
@@ -34,12 +35,12 @@ public sealed class MarkdownThemes : DependencyObject
 
     public double H6FontSize { get; set; } = 12;
 
-    public Brush H1Foreground { get; set; } = (Brush)Application.Current.Resources["TextFillColorPrimaryBrush"];
-    public Brush H2Foreground { get; set; } = (Brush)Application.Current.Resources["TextFillColorPrimaryBrush"];
-    public Brush H3Foreground { get; set; } = (Brush)Application.Current.Resources["TextFillColorPrimaryBrush"];
-    public Brush H4Foreground { get; set; } = (Brush)Application.Current.Resources["TextFillColorPrimaryBrush"];
-    public Brush H5Foreground { get; set; } = (Brush)Application.Current.Resources["TextFillColorPrimaryBrush"];
-    public Brush H6Foreground { get; set; } = (Brush)Application.Current.Resources["TextFillColorPrimaryBrush"];
+    public Brush H1Foreground { get; set; } = GetBrushResource("TextFillColorPrimaryBrush");
+    public Brush H2Foreground { get; set; } = GetBrushResource("TextFillColorPrimaryBrush");
+    public Brush H3Foreground { get; set; } = GetBrushResource("TextFillColorPrimaryBrush");
+    public Brush H4Foreground { get; set; } = GetBrushResource("TextFillColorPrimaryBrush");
+    public Brush H5Foreground { get; set; } = GetBrushResource("TextFillColorPrimaryBrush");
+    public Brush H6Foreground { get; set; } = GetBrushResource("TextFillColorPrimaryBrush");
 
     public FontWeight H1FontWeight { get; set; } = FontWeights.SemiBold;
 
@@ -60,14 +61,14 @@ public sealed class MarkdownThemes : DependencyObject
     public Thickness H5Margin { get; set; } = new(left: 0, top: 8, right: 0, bottom: 0);
     public Thickness H6Margin { get; set; } = new(left: 0, top: 8, right: 0, bottom: 0);
 
-    public Brush BorderBrush { get; set; } = (Brush)Application.Current.Resources["CardStrokeColorDefaultBrush"];
+    public Brush BorderBrush { get; set; } = GetBrushResource("CardStrokeColorDefaultBrush");
 
-    public Brush TableHeadingBackground { get; set; } = (Brush)Application.Current.Resources["CardBackgroundFillColorDefaultBrush"];
+    public Brush TableHeadingBackground { get; set; } = GetBrushResource("CardBackgroundFillColorDefaultBrush");
 
-    public Brush InlineCodeBackground { get; set; } = (Brush)Application.Current.Resources["CardBackgroundFillColorSecondaryBrush"];
-    public Brush InlineCodeForeground { get; set; } = (Brush)Application.Current.Resources["TextFillColorPrimaryBrush"];
+    public Brush InlineCodeBackground { get; set; } = GetBrushResource("CardBackgroundFillColorSecondaryBrush");
+    public Brush InlineCodeForeground { get; set; } = GetBrushResource("TextFillColorPrimaryBrush");
 
-    public Brush InlineCodeBorderBrush { get; set; } = (Brush)Application.Current.Resources["CardStrokeColorDefaultBrush"];
+    public Brush InlineCodeBorderBrush { get; set; } = GetBrushResource("CardStrokeColorDefaultBrush");
 
     public Thickness InlineCodeBorderThickness { get; set; } = new (1);
 
@@ -83,22 +84,22 @@ public sealed class MarkdownThemes : DependencyObject
 
     // Legacy parity properties (new)
     // Code block styling
-    public Brush CodeBlockBackground { get; set; } = (Brush)Application.Current.Resources["CardBackgroundFillColorSecondaryBrush"];
-    public Brush CodeBlockBorderBrush { get; set; } = (Brush)Application.Current.Resources["CardStrokeColorDefaultBrush"];
+    public Brush CodeBlockBackground { get; set; } = GetBrushResource("CardBackgroundFillColorSecondaryBrush");
+    public Brush CodeBlockBorderBrush { get; set; } = GetBrushResource("CardStrokeColorDefaultBrush");
     public Thickness CodeBlockBorderThickness { get; set; } = new Thickness(1);
     public Thickness CodeBlockPadding { get; set; } = new Thickness(8);
     public Thickness CodeBlockMargin { get; set; } = new Thickness(0, 8, 0, 8);
     public FontFamily CodeBlockFontFamily { get; set; } = new FontFamily("Consolas");
-    public Brush CodeBlockForeground { get; set; } = (Brush)Application.Current.Resources["TextFillColorPrimaryBrush"];
+    public Brush CodeBlockForeground { get; set; } = GetBrushResource("TextFillColorPrimaryBrush");
     public CornerRadius CodeBlockCornerRadius { get; set; } = new CornerRadius(4);
 
     // Horizontal rule
-    public Brush HorizontalRuleBrush { get; set; } = (Brush)Application.Current.Resources["DividerStrokeColorDefaultBrush"];
+    public Brush HorizontalRuleBrush { get; set; } = GetBrushResource("DividerStrokeColorDefaultBrush");
     public double HorizontalRuleThickness { get; set; } = 1.0;
     public Thickness HorizontalRuleMargin { get; set; } = new Thickness(0, 12, 0, 12);
 
     // Link styling
-    public Brush LinkForeground { get; set; } = (Brush)Application.Current.Resources["AccentTextFillColorPrimaryBrush"];
+    public Brush LinkForeground { get; set; } = GetBrushResource("AccentTextFillColorPrimaryBrush");
 
     // Paragraph / list
     public Thickness ParagraphMargin { get; set; } = new Thickness(0, 8, 0, 8);
@@ -109,9 +110,9 @@ public sealed class MarkdownThemes : DependencyObject
 
     // Quote styling
     public Brush QuoteBackground { get; set; } = new SolidColorBrush(Colors.Transparent);
-    public Brush QuoteBorderBrush { get; set; } = (Brush)Application.Current.Resources["CardStrokeColorDefaultBrush"];
+    public Brush QuoteBorderBrush { get; set; } = GetBrushResource("CardStrokeColorDefaultBrush");
     public Thickness QuoteBorderThickness { get; set; } = new Thickness(4, 0, 0, 0);
-    public Brush QuoteForeground { get; set; } = (Brush)Application.Current.Resources["TextFillColorPrimaryBrush"];
+    public Brush QuoteForeground { get; set; } = GetBrushResource("TextFillColorPrimaryBrush");
     public Thickness QuoteMargin { get; set; } = new Thickness(0, 4, 0, 4);
     public Thickness QuotePadding { get; set; } = new Thickness(4);
     public CornerRadius QuoteCornerRadius { get; set; } = new CornerRadius(4);
@@ -122,12 +123,18 @@ public sealed class MarkdownThemes : DependencyObject
     public Stretch ImageStretch { get; set; } = Stretch.Uniform;
 
     // Table styling
-    public Brush TableBorderBrush { get; set; } = (Brush)Application.Current.Resources["CardStrokeColorDefaultBrush"];
+    public Brush TableBorderBrush { get; set; } = GetBrushResource("CardStrokeColorDefaultBrush");
     public double TableBorderThickness { get; set; } = 1;
     public Thickness TableCellPadding { get; set; } = new Thickness(4);
     public Thickness TableMargin { get; set; } = new Thickness(0, 8, 0, 8);
 
     // YAML / not currently used - placeholders for parity
-    public Brush YamlBorderBrush { get; set; } = (Brush)Application.Current.Resources["CardStrokeColorDefaultBrush"];
+    public Brush YamlBorderBrush { get; set; } = GetBrushResource("CardStrokeColorDefaultBrush");
     public Thickness YamlBorderThickness { get; set; } = new Thickness(1);
+
+    [DynamicWindowsRuntimeCast(typeof(Brush))]
+    private static Brush GetBrushResource(string key)
+    {
+        return (Brush)Application.Current.Resources[key];
+    }
 }

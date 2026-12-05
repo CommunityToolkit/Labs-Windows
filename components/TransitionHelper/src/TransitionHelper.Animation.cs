@@ -21,6 +21,8 @@ using Windows.UI.Xaml.Media.Animation;
 using AnimationDirection = Windows.UI.Composition.AnimationDirection;
 #endif
 
+using WinRT;
+
 namespace CommunityToolkit.WinUI;
 
 /// <summary>
@@ -180,6 +182,8 @@ public sealed partial class TransitionHelper
         IEasingFunctionFactory? EasingFunctionFactory)
         : IKeyFrameCompositionAnimationFactory
     {
+        [DynamicWindowsRuntimeCast(typeof(Visual))]
+        [DynamicWindowsRuntimeCast(typeof(InsetClip))]
         public KeyFrameAnimation GetAnimation(CompositionObject targetHint, bool reversed, bool useReversedKeyframes, bool inverseEasingFunction, out CompositionObject target)
         {
             var direction = reversed ? AnimationDirection.Reverse : AnimationDirection.Normal;

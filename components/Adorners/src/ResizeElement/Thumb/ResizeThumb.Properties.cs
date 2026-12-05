@@ -9,6 +9,8 @@ using Microsoft.UI.Input;
 using CursorEnum = Microsoft.UI.Input.InputSystemCursorShape;
 #endif
 
+using WinRT;
+
 namespace CommunityToolkit.WinUI.Controls;
 
 /// <summary>
@@ -70,6 +72,7 @@ public partial class ResizeThumb : Control
     /// </summary>
     public CursorEnum Cursor
     {
+        [DynamicWindowsRuntimeCast(typeof(CursorEnum))]
         get { return (CursorEnum)GetValue(CursorProperty); }
         set { SetValue(CursorProperty, value); }
     }
@@ -80,6 +83,10 @@ public partial class ResizeThumb : Control
     public static readonly DependencyProperty CursorProperty =
         DependencyProperty.Register(nameof(Cursor), typeof(CursorEnum), typeof(ResizeThumb), new PropertyMetadata(null, OnCursorPropertyChanged));
 
+#if WINUI3
+    [DynamicWindowsRuntimeCast(typeof(InputSystemCursor))]
+#endif
+    [DynamicWindowsRuntimeCast(typeof(CursorEnum))]
     private static void OnCursorPropertyChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
     {
         if (d is ResizeThumb resizeThumb)
@@ -130,6 +137,7 @@ public partial class ResizeThumb : Control
     /// </summary>
     public FrameworkElement? TargetControl
     {
+        [DynamicWindowsRuntimeCast(typeof(FrameworkElement))]
         get { return (FrameworkElement?)GetValue(TargetControlProperty); }
         set { SetValue(TargetControlProperty, value); }
     }

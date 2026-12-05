@@ -10,6 +10,8 @@ using Microsoft.UI;
 using Microsoft.UI.Xaml.Shapes;
 #endif
 
+using WinRT;
+
 namespace CommunityToolkit.WinUI.Controls;
 
 /// <summary>
@@ -68,6 +70,9 @@ public partial class GradientSlider : Control
     public void Refresh() => RefreshThumbs();
 
     /// <inheritdoc />
+    [DynamicWindowsRuntimeCast(typeof(Canvas))]
+    [DynamicWindowsRuntimeCast(typeof(Thumb))]
+    [DynamicWindowsRuntimeCast(typeof(Rectangle))]
     protected override void OnApplyTemplate()
     {
         base.OnApplyTemplate();
@@ -195,6 +200,7 @@ public partial class GradientSlider : Control
         UpdateThumbPosition(thumb);
     }
 
+    [DynamicWindowsRuntimeCast(typeof(GradientStop))]
     private void OnGradientStopOffsetChanged(DependencyObject d, DependencyProperty e)
     {
         if (d is not GradientStop stop || !_stopThumbs.TryGetValue(stop, out var thumb))

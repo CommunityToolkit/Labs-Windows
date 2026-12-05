@@ -78,7 +78,7 @@ public partial class ColorPaletteSampler : DependencyObject
 
         // Update palette property
         // Not a dependency property, so no need to update from the UI Thread
-        Palette = [..colorData];
+        Palette = (PaletteColor[])[..colorData];
 
         // Invoke palette updated event from the UI thread
         DispatcherQueue.GetForCurrentThread().TryEnqueue(() =>

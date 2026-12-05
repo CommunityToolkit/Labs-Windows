@@ -2,6 +2,7 @@
 // The .NET Foundation licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for more information.
 
+using WinRT;
 using ColorPicker = Microsoft.UI.Xaml.Controls.ColorPicker;
 
 namespace CommunityToolkit.WinUI.Controls;
@@ -44,11 +45,14 @@ public sealed partial class GradientSliderThumb : Control
     /// </summary>
     public GradientStop GradientStop
     {
+        [DynamicWindowsRuntimeCast(typeof(GradientStop))]
         get => (GradientStop)GetValue(GradientStopProperty);
         set => SetValue(GradientStopProperty, value);
     }
 
     /// <inheritdoc/>
+    [DynamicWindowsRuntimeCast(typeof(Border))]
+    [DynamicWindowsRuntimeCast(typeof(ColorPicker))]
     protected override void OnApplyTemplate()
     {
         base.OnApplyTemplate();

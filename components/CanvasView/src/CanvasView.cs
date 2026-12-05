@@ -4,6 +4,7 @@
 
 using System.Diagnostics.CodeAnalysis;
 using CommunityToolkit.WinUI.Helpers;
+using WinRT;
 
 namespace CommunityToolkit.WinUI.Controls;
 
@@ -27,6 +28,7 @@ public partial class CanvasView : ItemsControl
     /// <summary>
     /// Initializes a new instance of the <see cref="CanvasView"/> class.
     /// </summary>
+    [DynamicWindowsRuntimeCast(typeof(ItemsPanelTemplate))]
     public CanvasView()
     {
         // TODO: Need to use XamlReader because of https://github.com/microsoft/microsoft-ui-xaml/issues/2898
@@ -42,9 +44,11 @@ public partial class CanvasView : ItemsControl
     protected override DependencyObject GetContainerForItemOverride() => new ContentPresenter();
 
     /// <inheritdoc/>
+    [DynamicWindowsRuntimeCast(typeof(ContentPresenter))]
     protected override bool IsItemItsOwnContainerOverride(object item) => item is ContentPresenter;
 
     /// <inheritdoc/>
+    [DynamicWindowsRuntimeCast(typeof(ContentPresenter))]
     protected override void PrepareContainerForItemOverride(DependencyObject element, object item)
     {
         base.PrepareContainerForItemOverride(element, item);
@@ -67,6 +71,7 @@ public partial class CanvasView : ItemsControl
     }
 
     /// <inheritdoc/>
+    [DynamicWindowsRuntimeCast(typeof(ContentPresenter))]
     protected override void ClearContainerForItemOverride(DependencyObject element, object item)
     {
         base.ClearContainerForItemOverride(element, item);
@@ -79,6 +84,7 @@ public partial class CanvasView : ItemsControl
     }
 
     [UnconditionalSuppressMessage("Trimming", "IL2026", Justification = "These use of 'SetBindingExpressionValue' might be fine (we should revisit this later)")]
+    [DynamicWindowsRuntimeCast(typeof(ContentPresenter))]
     private void ContentPresenter_ManipulationDelta(object sender, ManipulationDeltaRoutedEventArgs e)
     {
         // Move the rectangle.
@@ -94,6 +100,7 @@ public partial class CanvasView : ItemsControl
         }
     }
 
+    [DynamicWindowsRuntimeCast(typeof(ContentPresenter))]
     private void ContentPresenter_Loaded(object sender, RoutedEventArgs args)
     {
         if (sender is ContentPresenter cp)

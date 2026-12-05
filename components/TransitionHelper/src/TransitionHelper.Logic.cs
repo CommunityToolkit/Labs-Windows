@@ -15,6 +15,8 @@ using Windows.UI.Xaml.Media.Animation;
 using AnimationDirection = Windows.UI.Composition.AnimationDirection;
 #endif
 
+using WinRT;
+
 namespace CommunityToolkit.WinUI;
 
 /// <summary>
@@ -199,6 +201,7 @@ public sealed partial class TransitionHelper
         return Task.WhenAll(animationTasks);
     }
 
+    [DynamicWindowsRuntimeCast(typeof(FrameworkElement))]
     private void BuildConnectedAnimationController(
         IKeyFrameAnimationGroupController controller,
         UIElement source,

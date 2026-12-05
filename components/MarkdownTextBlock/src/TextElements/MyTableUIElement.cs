@@ -2,6 +2,8 @@
 // The .NET Foundation licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for more information.
 
+using WinRT;
+
 namespace CommunityToolkit.WinUI.Controls.TextElements;
 
 internal partial class MyTableUIElement : Panel
@@ -51,6 +53,7 @@ internal partial class MyTableUIElement : Panel
     // Helper method to enumerate FrameworkElements instead of UIElements.
     private IEnumerable<FrameworkElement> ContentChildren
     {
+        [DynamicWindowsRuntimeCast(typeof(FrameworkElement))]
         get
         {
             for (int i = _columnCount + _rowCount; i < Children.Count; i++)
@@ -63,6 +66,7 @@ internal partial class MyTableUIElement : Panel
     // Helper method to get table vertical edges.
     private IEnumerable<Rectangle> VerticalLines
     {
+        [DynamicWindowsRuntimeCast(typeof(Rectangle))]
         get
         {
             for (int i = 2; i < _columnCount + 1; i++)
@@ -75,6 +79,7 @@ internal partial class MyTableUIElement : Panel
     // Helper method to get table horizontal edges.
     private IEnumerable<Rectangle> HorizontalLines
     {
+        [DynamicWindowsRuntimeCast(typeof(Rectangle))]
         get
         {
             for (int i = _columnCount + 1; i < _columnCount + _rowCount; i++)
