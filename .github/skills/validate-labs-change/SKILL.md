@@ -9,7 +9,8 @@ Run everything from the repo root (the scripts use `./tooling/...` relative to t
 
 ## Prerequisites
 - `tooling/` initialized, `dotnet tool restore` done, Visual Studio MSBuild (`...\MSBuild\Current\Bin\amd64`) on `PATH` (otherwise `GenerateSingleSolution.ps1` blocks on a keypress prompt), `vstest.console.exe` from `Common7\IDE\CommonExtensions\Microsoft\TestWindow\`.
-- `wasm`, `macos`, `ios` and `android` need Uno workloads (CI: `dotnet tool run uno-check --ci --fix --non-interactive --target <leg>`; `--fix` installs machine-wide, so don't run it unprompted). uno-check ignores `global.json` and targets the newest installed SDK, so with a newer SDK installed the pinned one may still lack the workloads.
+- `macos`, `ios` and `android` need Uno workloads (CI: `dotnet tool run uno-check --ci --fix --non-interactive --target <leg>`; `--fix` installs machine-wide, so don't run it unprompted). uno-check ignores `global.json` and targets the newest installed SDK, so with a newer SDK installed the pinned one may still lack the workloads.
+- `wasm` needs the `wasm-tools` workload (`dotnet workload install wasm-tools`, run from the repo root so it lands in the SDK band pinned by `global.json`; machine-wide, so don't run it unprompted). Its Uno head deploys files past MAX_PATH from a long checkout path: build the wasm leg from a drive mapped with `subst X: <repo root>` (not for the Windows heads).
 - Record `git status` (including `tooling`) before you start, so you only restore what this run changed.
 
 ## 1. Pick what to build

@@ -19,10 +19,17 @@
         <PackageReference Include="CommunityToolkit.Uwp.Controls.Sizers" Version="8.3.260402-preview2"/>
     </ItemGroup>
 
-    <!-- WinUI 3 / WinAppSdk / Uno -->
-    <ItemGroup Condition="'$(IsWinAppSdk)' == 'true' OR '$(IsUno)' == 'true'">
+    <!-- WinUI 3 / WinAppSdk -->
+    <ItemGroup Condition="'$(IsWinAppSdk)' == 'true'">
         <PackageReference Include="CommunityToolkit.WinUI.Converters" Version="8.3.260402-preview2"/>
         <PackageReference Include="CommunityToolkit.WinUI.Extensions" Version="8.3.260402-preview2"/>
         <PackageReference Include="CommunityToolkit.WinUI.Controls.Sizers" Version="8.3.260402-preview2"/>
+    </ItemGroup>
+
+    <!-- WinUI 3 / Uno -->
+    <ItemGroup Condition="'$(IsUno)' == 'true'">
+        <PackageReference Include="CommunityToolkit.Uno.Converters" Version="8.3.260402-preview2"/>
+        <PackageReference Include="CommunityToolkit.Uno.Extensions" Version="8.3.260402-preview2"/>
+        <PackageReference Include="CommunityToolkit.Uno.Controls.Sizers" Version="8.3.260402-preview2"/>
     </ItemGroup>
 </Project>
