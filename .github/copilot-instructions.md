@@ -12,6 +12,7 @@ Component rules (packaging, packed generators) are in `.github/instructions/comp
 
 ## Build strictness differs by configuration
 - Only `Release` sets `TreatWarningsAsErrors` and `EnforceCodeStyleInBuild` (e.g. a missing license header, `IDE0073`, breaks Release); nullable warnings are errors in every configuration. A passing Debug build says nothing about CI: validate with `-p:Configuration=Release`.
+- Root `Directory.Build.props` defines `ToolkitMarkdownTextBlockSourceProject` (the `Toolkit*SourceProject` props tell tooling's heads to use a local component project instead of its NuGet package): the Uno heads use the local `MarkdownTextBlock` to render docs, so the Uno heads depend on that component building.
 - Deliberately *not* errors in Release (root `Directory.Build.props`): `CS1591`/`CS1574` (Labs has no XML-doc requirement), `TKSMPL0013`/`TKSMPL0014` (underdeveloped samples), `CS0419`/`CS1570`, `NU1901`-`NU1904`. Fix other warnings in code rather than adding suppressions.
 - Component `src` projects are `IsAotCompatible` on every non-netstandard TFM (all net10.0 now, tooling props), so trim/AOT analyzer warnings are Release errors too.
 
