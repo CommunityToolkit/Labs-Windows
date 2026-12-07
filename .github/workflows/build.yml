@@ -233,7 +233,7 @@ jobs:
             subst W: "${{ github.workspace }}"
             Set-Location "W:\"
           }
-          msbuild.exe /restore /nowarn:MSB4011 /p:Configuration=Release /m ${{ env.ENABLE_DIAGNOSTICS == 'true' && '/bl' || '' }} /v:${{ env.MSBUILD_VERBOSITY }} CommunityToolkit.AllComponents.slnx
+          msbuild.exe /restore /p:Configuration=Release /m ${{ env.ENABLE_DIAGNOSTICS == 'true' && '/bl' || '' }} /v:${{ env.MSBUILD_VERBOSITY }} CommunityToolkit.AllComponents.slnx
 
       - name: MSBuild
         if: ${{ env.ENABLE_DIAGNOSTICS == 'false' && env.HAS_BUILDABLE_COMPONENTS == 'true' }}
@@ -242,7 +242,7 @@ jobs:
             subst W: "${{ github.workspace }}"
             Set-Location "W:\"
           }
-          msbuild.exe CommunityToolkit.AllComponents.slnx /restore /nowarn:MSB4011 -p:Configuration=Release
+          msbuild.exe CommunityToolkit.AllComponents.slnx /restore -p:Configuration=Release
 
       # Run tests
       - name: Setup VSTest Path

@@ -22,10 +22,9 @@ Run everything from the repo root (the scripts use `./tooling/...` relative to t
 ```powershell
 # legs: -MultiTargets uwp -WinUIMajorVersion 2 | wasdk ... 3 | wasm ... 3; Adorners supports all three
 ./tooling/GenerateAllSolution.ps1 -MultiTargets uwp -Components Adorners -WinUIMajorVersion 2 -Launch $false
-msbuild.exe CommunityToolkit.AllComponents.slnx /restore /nowarn:MSB4011 -p:Configuration=Release /m
+msbuild.exe CommunityToolkit.AllComponents.slnx /restore -p:Configuration=Release /m
 ```
 - The generator exits 0 and writes a `.slnx` even when `-Components` was misspelled or unsupported for the leg (tooling projects only, 7 of them). Before building, confirm an `Add component ...` line and a project count above 7. `GenerateSingleSolution.ps1` also exits 0 on its own errors.
-- `/nowarn:MSB4011` matches CI (component csprojs import `Directory.Build.props` explicitly).
 - CI runs generation under `powershell -version 5.1`; use it too if a script behaves differently under `pwsh`.
 - Local approximation of `wasm-linux`: after a default `GenerateAllSolution.ps1 -Launch $false`, `dotnet build tooling/ProjectHeads/AllComponents/Wasm /r /p:UnoSourceGeneratorUseGenerationHost=true /p:UnoSourceGeneratorUseGenerationController=false`. Windows cannot catch the case-sensitivity problems that job exists for.
 
@@ -33,7 +32,7 @@ msbuild.exe CommunityToolkit.AllComponents.slnx /restore /nowarn:MSB4011 -p:Conf
 - UWP component tests need the component's own solution, because the all-components `Tests.Uwp` head reports "No test is available". Only components whose `tests/*.projitems` contain `Compile` items have head tests:
   ```powershell
   ./tooling/ProjectHeads/GenerateSingleSampleHeads.ps1 -MultiTargets uwp -winui 2 -componentPath (Resolve-Path .\components\Shimmer).Path -Launch $false
-  msbuild.exe components\Shimmer\Shimmer.slnx /restore /nowarn:MSB4011 -p:Configuration=Release /m
+  msbuild.exe components\Shimmer\Shimmer.slnx /restore -p:Configuration=Release /m
   vstest.console.exe (Get-ChildItem components\Shimmer\heads -Recurse -Filter Shimmer.Tests.Uwp.build.appxrecipe).FullName /Framework:FrameworkUap10
   ```
 - WinAppSdk tests: same flow with `-MultiTargets wasdk -winui 3` and `Tests.Wasdk` (CI runs them from the all-components head); they need the .NET runtime matching the test head's TFM, otherwise the host will not launch.
