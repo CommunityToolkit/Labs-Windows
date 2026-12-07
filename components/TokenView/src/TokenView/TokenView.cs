@@ -128,7 +128,10 @@ public partial class TokenView : ListViewBase
         }
         else
         {
+            // Obsolete on WinUI 3/Uno, but required as a fallback where XamlRoot is unavailable (e.g. UWP).
+#pragma warning disable CS0618
             return FocusManager.GetFocusedElement() as TokenItem;
+#pragma warning restore CS0618
         }
     }
 

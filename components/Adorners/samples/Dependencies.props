@@ -14,8 +14,13 @@
     <PackageReference Include="CommunityToolkit.Uwp.Animations" Version="8.3.260402-preview2"/>
   </ItemGroup>
 
-  <!-- WinUI 3 / WinAppSdk / Uno -->
-  <ItemGroup Condition="'$(IsWinAppSdk)' == 'true' OR '$(IsUno)' == 'true'">
+  <!-- WinUI 3 / WinAppSdk -->
+  <ItemGroup Condition="'$(IsWinAppSdk)' == 'true'">
     <PackageReference Include="CommunityToolkit.WinUI.Animations" Version="8.3.260402-preview2"/>
+  </ItemGroup>
+
+  <!-- WinUI 3 / Uno -->
+  <ItemGroup Condition="'$(IsUno)' == 'true'">
+    <PackageReference Include="CommunityToolkit.Uno.Animations" Version="8.3.261205-pull-916.1968"/>
   </ItemGroup>
 </Project>

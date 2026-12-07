@@ -21,6 +21,6 @@
 
   <!-- WinUI 3 / Uno -->
   <ItemGroup Condition="'$(IsUno)' == 'true'">
-    <PackageReference Include="SkiaSharp.Views.Uno.WinUI" Version="2.88.6" />
+    <PackageReference Include="SkiaSharp.Views.Uno.WinUI" Version="4.156.0" />
   </ItemGroup>
 </Project>
