@@ -1,0 +1,31 @@
+<!--  Licensed to the .NET Foundation under one or more agreements. The .NET Foundation licenses this file to you under the MIT license. See the LICENSE file in the project root for more information.  -->
+<Page x:Class="MarkdownTextBlockExperiment.Samples.MarkdownTextBlockThemeResourceSample"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:controls="using:CommunityToolkit.WinUI.Controls"
+      xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+      xmlns:local="using:MarkdownTextBlockExperiment.Samples"
+      xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+      mc:Ignorable="d">
+
+    <ScrollViewer>
+        <controls:MarkdownTextBlock Margin="12"
+                                    Text="{x:Bind MarkdownText}"
+                                    UsePipeTables="True">
+            <controls:MarkdownTextBlock.Config>
+                <controls:MarkdownConfig>
+                    <controls:MarkdownConfig.Themes>
+                        <controls:MarkdownThemes H1Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
+                                                 H2Foreground="{ThemeResource AccentTextFillColorSecondaryBrush}"
+                                                 InlineCodeBackground="{ThemeResource ControlFillColorSecondaryBrush}"
+                                                 InlineCodeBorderBrush="{ThemeResource AccentFillColorDefaultBrush}"
+                                                 LinkForeground="{ThemeResource SystemFillColorCautionBrush}"
+                                                 QuoteBorderBrush="{ThemeResource AccentFillColorDefaultBrush}"
+                                                 QuoteForeground="{ThemeResource TextFillColorSecondaryBrush}"
+                                                 TableBorderBrush="{ThemeResource AccentFillColorDefaultBrush}" />
+                    </controls:MarkdownConfig.Themes>
+                </controls:MarkdownConfig>
+            </controls:MarkdownTextBlock.Config>
+        </controls:MarkdownTextBlock>
+    </ScrollViewer>
+</Page>
