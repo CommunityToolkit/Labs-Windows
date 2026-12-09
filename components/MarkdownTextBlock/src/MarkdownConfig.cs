@@ -6,10 +6,28 @@ namespace CommunityToolkit.WinUI.Controls;
 
 public record MarkdownConfig
 {
+    /// <summary>
+    /// Gets or sets the base URL used to resolve relative links and images.
+    /// </summary>
     public string? BaseUrl { get; set; }
-    public IImageProvider? ImageProvider { get; set; }
-    public ISVGRenderer? SVGRenderer { get; set; }
-    public MarkdownThemes Themes { get; set; } = MarkdownThemes.Default;
 
-    public static MarkdownConfig Default = new();
+    /// <summary>
+    /// Gets or sets the <see cref="IImageProvider"/> used to load images.
+    /// </summary>
+    public IImageProvider? ImageProvider { get; set; }
+
+    /// <summary>
+    /// Gets or sets the <see cref="ISVGRenderer"/> used to render SVG images.
+    /// </summary>
+    public ISVGRenderer? SVGRenderer { get; set; }
+
+    /// <summary>
+    /// Gets or sets the <see cref="MarkdownThemes"/> that define the styles of the markdown elements.
+    /// </summary>
+    // The themes are created when they are needed, as they can only be used from the UI thread
+    public MarkdownThemes Themes
+    {
+        get => field ??= new();
+        set => field = value;
+    }
 }

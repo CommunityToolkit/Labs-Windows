@@ -52,14 +52,14 @@ internal class MyImage : IAddChild
     }
 
 #pragma warning disable CS8618 // Non-nullable field must contain a non-null value when exiting constructor. Consider declaring as nullable.
-    public MyImage(HtmlNode htmlNode, MarkdownConfig? config)
+    public MyImage(HtmlNode htmlNode, MarkdownConfig config)
 #pragma warning restore CS8618 // Non-nullable field must contain a non-null value when exiting constructor. Consider declaring as nullable.
     {
-        _uri = GetImageUri(htmlNode.GetAttribute("src", "#"), config?.BaseUrl);
+        _uri = GetImageUri(htmlNode.GetAttribute("src", "#"), config.BaseUrl);
         _htmlNode = htmlNode;
-        _imageProvider = config?.ImageProvider;
-        _svgRenderer = config?.SVGRenderer == null ? new DefaultSVGRenderer() : config.SVGRenderer;
-        _themes = config?.Themes ?? MarkdownConfig.Default.Themes;
+        _imageProvider = config.ImageProvider;
+        _svgRenderer = config.SVGRenderer ?? new DefaultSVGRenderer();
+        _themes = config.Themes;
         Init();
         int.TryParse(
             htmlNode.GetAttribute("width", "0"),
@@ -83,6 +83,9 @@ internal class MyImage : IAddChild
         }
     }
 
+    /// <summary>
+    /// Resolves the URI of an image, falling back to an invalid URI if the source can't be parsed.
+    /// </summary>
     private static Uri GetImageUri(string? url, string? baseUrl)
     {
         try
@@ -209,8 +212,9 @@ internal class MyImage : IAddChild
         catch (Exception) { }
     }
 
-    // Opens the image as a seekable stream, which the caller has to dispose. Local files are opened directly,
-    // while remote images are copied once into a memory stream (the decoders need to seek, which a network stream can't do).
+    /// <summary>
+    /// Opens the image as a seekable stream that the caller has to dispose (remote images are copied once into memory).
+    /// </summary>
     private async Task<(string ContentType, IRandomAccessStream Stream)> OpenImageStreamAsync()
     {
         if (_uri.Scheme is "http" or "https")
