@@ -28,13 +28,12 @@
                           X2="10000"
                           Y1="0"
                           Y2="0" />
-                    <!--  TODO: Can't use x:Bind due to Uno bug: https://github.com/unoplatform/uno/issues/7893  -->
                     <Line Stroke="Cyan"
                           StrokeThickness="1"
                           X1="-10000"
                           X2="10000"
-                          Y1="{Binding ElementName=AdornerCanvas, Path=(ui:FrameworkElementExtensions.ActualHeight)}"
-                          Y2="{Binding ElementName=AdornerCanvas, Path=(ui:FrameworkElementExtensions.ActualHeight)}" />
+                          Y1="{x:Bind AdornerCanvas.(ui:FrameworkElementExtensions.ActualHeight), Mode=OneWay}"
+                          Y2="{x:Bind AdornerCanvas.(ui:FrameworkElementExtensions.ActualHeight), Mode=OneWay}" />
 
                     <!--  Vertical Bound Lines  -->
                     <Line HorizontalAlignment="Left"
@@ -47,8 +46,8 @@
                     <Line HorizontalAlignment="Right"
                           Stroke="Cyan"
                           StrokeThickness="1"
-                          X1="{Binding ElementName=AdornerCanvas, Path=(ui:FrameworkElementExtensions.ActualWidth)}"
-                          X2="{Binding ElementName=AdornerCanvas, Path=(ui:FrameworkElementExtensions.ActualWidth)}"
+                          X1="{x:Bind AdornerCanvas.(ui:FrameworkElementExtensions.ActualWidth), Mode=OneWay}"
+                          X2="{x:Bind AdornerCanvas.(ui:FrameworkElementExtensions.ActualWidth), Mode=OneWay}"
                           Y1="-10000"
                           Y2="10000" />
                 </Canvas>

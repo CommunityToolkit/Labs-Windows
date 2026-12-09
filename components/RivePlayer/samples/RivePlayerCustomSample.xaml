@@ -41,7 +41,7 @@
             <CheckBox x:Name="IsChecking"
                       Content="Looking" />
             <Slider x:Name="NumLook"
-                    IsEnabled="{Binding IsChecked, ElementName=IsChecking}"
+                    IsEnabled="{x:Bind IsChecking.IsChecked, Mode=OneWay}"
                     Maximum="100"
                     Minimum="0"
                     Value="0" />

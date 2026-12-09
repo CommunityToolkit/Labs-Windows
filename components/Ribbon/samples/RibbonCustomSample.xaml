@@ -176,11 +176,11 @@
                           ScrollViewer.HorizontalScrollMode="Disabled"
                           ScrollViewer.VerticalScrollBarVisibility="Auto">
                     <GridView.ItemTemplate>
-                        <DataTemplate>
+                        <DataTemplate x:DataType="x:Double">
                             <TextBlock Width="24"
                                        Height="24"
                                        HorizontalTextAlignment="Center"
-                                       Text="{Binding}" />
+                                       Text="{x:Bind}" />
                         </DataTemplate>
                     </GridView.ItemTemplate>
                     <GridView.Items>

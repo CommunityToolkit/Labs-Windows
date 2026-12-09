@@ -52,8 +52,8 @@
                         Style="{StaticResource NavigationBackButtonNormalStyle}">
                     <i:Interaction.Behaviors>
                         <i:EventTriggerBehavior EventName="Click">
-                            <ui:StartTransitionAction Source="{Binding ElementName=FirstControl}"
-                                                      Target="{Binding ElementName=SecondControl}"
+                            <ui:StartTransitionAction Source="{x:Bind FirstControl}"
+                                                      Target="{x:Bind SecondControl}"
                                                       Transition="{StaticResource MyTransitionHelper}" />
                         </i:EventTriggerBehavior>
                     </i:Interaction.Behaviors>
@@ -63,8 +63,8 @@
                         Style="{StaticResource NavigationBackButtonNormalStyle}">
                     <i:Interaction.Behaviors>
                         <i:EventTriggerBehavior EventName="Click">
-                            <ui:StartTransitionAction Source="{Binding ElementName=FirstControl}"
-                                                      Target="{Binding ElementName=ThirdControl}"
+                            <ui:StartTransitionAction Source="{x:Bind FirstControl}"
+                                                      Target="{x:Bind ThirdControl}"
                                                       Transition="{StaticResource MyTransitionHelper}" />
                         </i:EventTriggerBehavior>
                     </i:Interaction.Behaviors>
@@ -109,8 +109,8 @@
                             Style="{StaticResource NavigationBackButtonNormalStyle}">
                         <i:Interaction.Behaviors>
                             <i:EventTriggerBehavior EventName="Click">
-                                <ui:StartTransitionAction Source="{Binding ElementName=SecondControl}"
-                                                          Target="{Binding ElementName=FirstControl}"
+                                <ui:StartTransitionAction Source="{x:Bind SecondControl}"
+                                                          Target="{x:Bind FirstControl}"
                                                           Transition="{StaticResource MyTransitionHelper}" />
                             </i:EventTriggerBehavior>
                         </i:Interaction.Behaviors>
@@ -120,8 +120,8 @@
                             Style="{StaticResource NavigationBackButtonNormalStyle}">
                         <i:Interaction.Behaviors>
                             <i:EventTriggerBehavior EventName="Click">
-                                <ui:StartTransitionAction Source="{Binding ElementName=SecondControl}"
-                                                          Target="{Binding ElementName=ThirdControl}"
+                                <ui:StartTransitionAction Source="{x:Bind SecondControl}"
+                                                          Target="{x:Bind ThirdControl}"
                                                           Transition="{StaticResource MyTransitionHelper}" />
                             </i:EventTriggerBehavior>
                         </i:Interaction.Behaviors>
@@ -213,8 +213,8 @@
                         Style="{StaticResource NavigationBackButtonNormalStyle}">
                     <i:Interaction.Behaviors>
                         <i:EventTriggerBehavior EventName="Click">
-                            <ui:StartTransitionAction Source="{Binding ElementName=ThirdControl}"
-                                                      Target="{Binding ElementName=FirstControl}"
+                            <ui:StartTransitionAction Source="{x:Bind ThirdControl}"
+                                                      Target="{x:Bind FirstControl}"
                                                       Transition="{StaticResource MyTransitionHelper}" />
                         </i:EventTriggerBehavior>
                     </i:Interaction.Behaviors>
@@ -224,8 +224,8 @@
                         Style="{StaticResource NavigationBackButtonNormalStyle}">
                     <i:Interaction.Behaviors>
                         <i:EventTriggerBehavior EventName="Click">
-                            <ui:StartTransitionAction Source="{Binding ElementName=ThirdControl}"
-                                                      Target="{Binding ElementName=SecondControl}"
+                            <ui:StartTransitionAction Source="{x:Bind ThirdControl}"
+                                                      Target="{x:Bind SecondControl}"
                                                       Transition="{StaticResource MyTransitionHelper}" />
                         </i:EventTriggerBehavior>
                     </i:Interaction.Behaviors>
