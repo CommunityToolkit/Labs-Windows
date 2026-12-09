@@ -68,6 +68,20 @@ internal class MyHyperlink : IAddChild
 #endif
     public void AddChild(IAddChild child)
     {
+        // A hyperlink can't contain UI elements, so inline code in its text is added as a run
+        if (child is MyInlineCode inlineCode)
+        {
+            _hyperlink.Inlines.Add(new Run
+            {
+                Text = inlineCode.Content,
+                FontFamily = _themes.CodeBlockFontFamily,
+                FontSize = _themes.InlineCodeFontSize,
+                FontWeight = _themes.InlineCodeFontWeight
+            });
+
+            return;
+        }
+
 #if !WINAPPSDK
         if (child.TextElement is Windows.UI.Xaml.Documents.Inline inlineChild)
         {
