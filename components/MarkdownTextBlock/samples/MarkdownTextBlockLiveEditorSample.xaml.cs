@@ -23,6 +23,7 @@ public sealed partial class MarkdownTextBlockLiveEditorSample : Page
     public MarkdownTextBlockLiveEditorSample()
     {
         this.InitializeComponent();
+        MarkdownTextBlock.Config = new MarkdownConfig { UseCodeSyntaxHighlighting = true };
         MarkdownTextBox.Text = """
             # Hello World
 

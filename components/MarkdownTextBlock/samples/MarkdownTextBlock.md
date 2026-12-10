@@ -35,6 +35,12 @@ Try typing markdown and see it rendered in real-time:
 
 > [!Sample MarkdownTextBlockLiveEditorSample]
 
+## Fenced code syntax highlighting
+
+Set `MarkdownConfig.UseCodeSyntaxHighlighting` to `true` to apply native syntax colors to supported fenced languages, such as C#, JavaScript, Python, SQL, JSON and XAML. The colors follow the code block theme. Unknown and unlabelled languages still display as plain text.
+
+    markdownTextBlock.Config = new MarkdownConfig { UseCodeSyntaxHighlighting = true };
+
 ## Custom theme sample
 Try different styling options for all markdown elements with a custom theme:
 
