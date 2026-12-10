@@ -3,138 +3,123 @@
 // See the LICENSE file in the project root for more information.
 
 using WinRT;
-#if !WINAPPSDK
-using FontWeight = Windows.UI.Text.FontWeight;
-using FontWeights = Windows.UI.Text.FontWeights;
-#else
-using FontWeight = Windows.UI.Text.FontWeight;
-using FontWeights = Microsoft.UI.Text.FontWeights;
-#endif
 
 namespace CommunityToolkit.WinUI.Controls;
 
+/// <summary>
+/// The theme of a <see cref="MarkdownTextBlock"/>. All properties are dependency properties, so they support
+/// bindings and theme resources, and the <see cref="MarkdownTextBlock"/> is updated when any of them changes.
+/// The brushes that are not set explicitly default to the theme resources of the <see cref="MarkdownTextBlock"/>.
+/// </summary>
+/// <remarks>
+/// The properties are declared in the <c>MarkdownThemes.*.cs</c> files, grouped by the elements they style.
+/// </remarks>
 public sealed partial class MarkdownThemes : DependencyObject
 {
-    internal static MarkdownThemes Default { get; } = new();
+    private const string TextPrimary = "TextFillColorPrimaryBrush";
+    private const string CardStroke = "CardStrokeColorDefaultBrush";
+    private const string CardBackgroundSecondary = "CardBackgroundFillColorSecondaryBrush";
 
-    public Thickness Padding { get; set; } = new(8);
+    /// <summary>
+    /// The keys of the default brushes, which are the theme resources they are taken from.
+    /// </summary>
+    internal static readonly string[] DefaultBrushKeys =
+    [
+        TextPrimary,
+        CardStroke,
+        CardBackgroundSecondary,
+        "CardBackgroundFillColorDefaultBrush",
+        "DividerStrokeColorDefaultBrush",
+        "AccentTextFillColorPrimaryBrush"
+    ];
 
-    public Thickness InternalMargin { get; set; } = new(4);
+    /// <summary>
+    /// Raised when any of the properties changes.
+    /// </summary>
+    internal event EventHandler? Changed;
 
-    public CornerRadius CornerRadius { get; set; } = new(4);
+    /// <summary>
+    /// Raised when the <see cref="MarkdownTextBlock"/> that owns these themes stops using them (see <see cref="Owner"/>).
+    /// </summary>
+    internal event EventHandler? OwnerReleased;
 
-    public double H1FontSize { get; set; } = 22;
+    /// <summary>
+    /// Gets or sets the <see cref="MarkdownTextBlock"/> that has these themes in its resources, to get the updates of their theme resources.
+    /// A DependencyObject can only be in the resources of one element, so only one of the controls that use shared themes does that.
+    /// </summary>
+    internal WeakReference<MarkdownTextBlock>? Owner { get; set; }
 
-    public double H2FontSize { get; set; } = 20;
+    /// <summary>
+    /// Gets a number that is incremented every time any of the properties changes.
+    /// </summary>
+    internal int Version { get; private set; }
 
-    public double H3FontSize { get; set; } = 18;
+    /// <summary>
+    /// Gets or sets the function that returns the default brush for a key, which follows the theme of the control (see the template of <see cref="MarkdownTextBlock"/>).
+    /// Set by the <see cref="MarkdownTextBlock"/> while it renders.
+    /// </summary>
+    internal Func<string, Brush?>? DefaultBrushProvider { get; set; }
 
-    public double H4FontSize { get; set; } = 16;
-
-    public double H5FontSize { get; set; } = 14;
-
-    public double H6FontSize { get; set; } = 12;
-
-    public Brush H1Foreground { get; set; } = GetBrushResource("TextFillColorPrimaryBrush");
-    public Brush H2Foreground { get; set; } = GetBrushResource("TextFillColorPrimaryBrush");
-    public Brush H3Foreground { get; set; } = GetBrushResource("TextFillColorPrimaryBrush");
-    public Brush H4Foreground { get; set; } = GetBrushResource("TextFillColorPrimaryBrush");
-    public Brush H5Foreground { get; set; } = GetBrushResource("TextFillColorPrimaryBrush");
-    public Brush H6Foreground { get; set; } = GetBrushResource("TextFillColorPrimaryBrush");
-
-    public FontWeight H1FontWeight { get; set; } = FontWeights.SemiBold;
-
-    public FontWeight H2FontWeight { get; set; } = FontWeights.SemiBold;
-
-    public FontWeight H3FontWeight { get; set; } = FontWeights.SemiBold;
-
-    public FontWeight H4FontWeight { get; set;} = FontWeights.SemiBold;
-
-    public FontWeight H5FontWeight { get; set; } = FontWeights.SemiBold;
-
-    public FontWeight H6FontWeight { get; set; } = FontWeights.SemiBold;
-
-    public Thickness H1Margin { get; set; } = new(left: 0, top: 16, right: 0, bottom: 0);
-    public Thickness H2Margin { get; set; } = new(left: 0, top: 16, right: 0, bottom: 0);
-    public Thickness H3Margin { get; set; } = new(left: 0, top: 16, right: 0, bottom: 0);
-    public Thickness H4Margin { get; set; } = new(left: 0, top: 16, right: 0, bottom: 0);
-    public Thickness H5Margin { get; set; } = new(left: 0, top: 8, right: 0, bottom: 0);
-    public Thickness H6Margin { get; set; } = new(left: 0, top: 8, right: 0, bottom: 0);
-
-    public Brush BorderBrush { get; set; } = GetBrushResource("CardStrokeColorDefaultBrush");
-
-    public Brush TableHeadingBackground { get; set; } = GetBrushResource("CardBackgroundFillColorDefaultBrush");
-
-    public Brush InlineCodeBackground { get; set; } = GetBrushResource("CardBackgroundFillColorSecondaryBrush");
-    public Brush InlineCodeForeground { get; set; } = GetBrushResource("TextFillColorPrimaryBrush");
-
-    public Brush InlineCodeBorderBrush { get; set; } = GetBrushResource("CardStrokeColorDefaultBrush");
-
-    public Thickness InlineCodeBorderThickness { get; set; } = new (1);
-
-    public CornerRadius InlineCodeCornerRadius { get; set; } = new (2);
-
-    public Thickness InlineCodePadding { get; set; } = new(0);
-
-    public double InlineCodeFontSize { get; set; } = 10;
-
-    public FontWeight InlineCodeFontWeight { get; set; } = FontWeights.Normal;
-
-    public FontWeight BoldFontWeight { get; set; } = FontWeights.SemiBold;
-
-    // Legacy parity properties (new)
-    // Code block styling
-    public Brush CodeBlockBackground { get; set; } = GetBrushResource("CardBackgroundFillColorSecondaryBrush");
-    public Brush CodeBlockBorderBrush { get; set; } = GetBrushResource("CardStrokeColorDefaultBrush");
-    public Thickness CodeBlockBorderThickness { get; set; } = new Thickness(1);
-    public Thickness CodeBlockPadding { get; set; } = new Thickness(8);
-    public Thickness CodeBlockMargin { get; set; } = new Thickness(0, 8, 0, 8);
-    public FontFamily CodeBlockFontFamily { get; set; } = new FontFamily("Consolas");
-    public Brush CodeBlockForeground { get; set; } = GetBrushResource("TextFillColorPrimaryBrush");
-    public CornerRadius CodeBlockCornerRadius { get; set; } = new CornerRadius(4);
-
-    // Horizontal rule
-    public Brush HorizontalRuleBrush { get; set; } = GetBrushResource("DividerStrokeColorDefaultBrush");
-    public double HorizontalRuleThickness { get; set; } = 1.0;
-    public Thickness HorizontalRuleMargin { get; set; } = new Thickness(0, 12, 0, 12);
-
-    // Link styling
-    public Brush LinkForeground { get; set; } = GetBrushResource("AccentTextFillColorPrimaryBrush");
-
-    // Paragraph / list
-    public Thickness ParagraphMargin { get; set; } = new Thickness(0, 8, 0, 8);
-    public double ParagraphLineHeight { get; set; } = 0; // 0 = default
-    public double ListBulletSpacing { get; set; } = 4; // spaces after bullet
-    public double ListGutterWidth { get; set; } = 32; // indent delta per level
-    public Thickness ListMargin { get; set; } = new Thickness(0, 4, 0, 4);
-
-    // Quote styling
-    public Brush QuoteBackground { get; set; } = new SolidColorBrush(Colors.Transparent);
-    public Brush QuoteBorderBrush { get; set; } = GetBrushResource("CardStrokeColorDefaultBrush");
-    public Thickness QuoteBorderThickness { get; set; } = new Thickness(4, 0, 0, 0);
-    public Brush QuoteForeground { get; set; } = GetBrushResource("TextFillColorPrimaryBrush");
-    public Thickness QuoteMargin { get; set; } = new Thickness(0, 4, 0, 4);
-    public Thickness QuotePadding { get; set; } = new Thickness(4);
-    public CornerRadius QuoteCornerRadius { get; set; } = new CornerRadius(4);
-
-    // Image styling
-    public double ImageMaxWidth { get; set; } = 0; // 0 = no constraint
-    public double ImageMaxHeight { get; set; } = 0;
-    public Stretch ImageStretch { get; set; } = Stretch.Uniform;
-
-    // Table styling
-    public Brush TableBorderBrush { get; set; } = GetBrushResource("CardStrokeColorDefaultBrush");
-    public double TableBorderThickness { get; set; } = 1;
-    public Thickness TableCellPadding { get; set; } = new Thickness(4);
-    public Thickness TableMargin { get; set; } = new Thickness(0, 8, 0, 8);
-
-    // YAML / not currently used - placeholders for parity
-    public Brush YamlBorderBrush { get; set; } = GetBrushResource("CardStrokeColorDefaultBrush");
-    public Thickness YamlBorderThickness { get; set; } = new Thickness(1);
-
-    [DynamicWindowsRuntimeCast(typeof(Brush))]
-    private static Brush GetBrushResource(string key)
+    /// <summary>
+    /// Releases the ownership of the themes and notifies that the owner stopped using them.
+    /// </summary>
+    internal void ReleaseOwner()
     {
-        return (Brush)Application.Current.Resources[key];
+        Owner = null;
+        OwnerReleased?.Invoke(this, EventArgs.Empty);
+    }
+
+    /// <summary>
+    /// Notifies that the owner is not using the themes anymore, but keeps it until another control takes them over.
+    /// </summary>
+    internal void NotifyOwnerUnloaded()
+    {
+        OwnerReleased?.Invoke(this, EventArgs.Empty);
+    }
+
+    /// <summary>
+    /// Increments the version and raises <see cref="Changed"/> when any of the properties changes.
+    /// </summary>
+    private static void OnThemePropertyChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+    {
+        if (d is MarkdownThemes themes)
+        {
+            themes.Version++;
+            themes.Changed?.Invoke(themes, EventArgs.Empty);
+        }
+    }
+
+    /// <summary>
+    /// Gets the brush set on the property, or the default brush for the given key (a null key stands for a transparent brush).
+    /// </summary>
+    [DynamicWindowsRuntimeCast(typeof(Brush))]
+    private Brush GetBrush(DependencyProperty property, string? defaultBrushKey)
+    {
+        if (GetValue(property) is Brush brush)
+        {
+            return brush;
+        }
+
+        if (defaultBrushKey is null)
+        {
+            return new SolidColorBrush(Colors.Transparent);
+        }
+
+        if (DefaultBrushProvider?.Invoke(defaultBrushKey) is Brush themedBrush)
+        {
+            return themedBrush;
+        }
+
+        // The themes are not used by a MarkdownTextBlock, so use the resources of the application
+        return (Brush)Application.Current.Resources[defaultBrushKey];
+    }
+
+    /// <summary>
+    /// Gets the font family set on the property, or the default one.
+    /// </summary>
+    [DynamicWindowsRuntimeCast(typeof(FontFamily))]
+    private FontFamily GetFontFamily(DependencyProperty property, string defaultFamily)
+    {
+        return GetValue(property) as FontFamily ?? new FontFamily(defaultFamily);
     }
 }
