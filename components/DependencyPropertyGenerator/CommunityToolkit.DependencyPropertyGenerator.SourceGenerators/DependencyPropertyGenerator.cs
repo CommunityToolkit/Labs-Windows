@@ -45,9 +45,9 @@ public sealed partial class DependencyPropertyGenerator : IIncrementalGenerator
 
                     bool isLocalCachingEnabled = Execute.IsLocalCachingEnabled(context.Attributes[0]);
 
-                    // This generator requires C# preview to be used (due to the use of the 'field' keyword).
+                    // Local caching requires C# 14 (due to the use of the 'field' keyword).
                     // The 'field' keyword is actually only used when local caching is enabled, so filter to that.
-                    if (isLocalCachingEnabled && !context.SemanticModel.Compilation.IsLanguageVersionPreview())
+                    if (isLocalCachingEnabled && !context.SemanticModel.Compilation.HasLanguageVersionAtLeastEqualToCSharp14())
                     {
                         return null;
                     }
