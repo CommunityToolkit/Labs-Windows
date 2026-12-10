@@ -3,96 +3,115 @@
 // See the LICENSE file in the project root for more information.
 
 using Markdig.Syntax;
+using WinRT;
+using Color = Windows.UI.Color;
 
 namespace CommunityToolkit.WinUI.Controls.TextElements;
 
 internal class MyCodeBlock : IAddChild
 {
-    private CodeBlock _codeBlock;
-    private Paragraph _paragraph;
-    private MarkdownConfig _config;
-
-    public TextElement TextElement
-    {
-        get => _paragraph;
-    }
+    public TextElement TextElement { get; }
 
     public MyCodeBlock(CodeBlock codeBlock, MarkdownConfig config)
     {
-        _codeBlock = codeBlock;
-        _config = config;
-        _paragraph = new Paragraph();
-        var container = new InlineUIContainer();
-        var border = new Border();
-    border.Background = _config.Themes.CodeBlockBackground;
-    border.BorderBrush = _config.Themes.CodeBlockBorderBrush;
-    border.BorderThickness = _config.Themes.CodeBlockBorderThickness;
-    border.Padding = _config.Themes.CodeBlockPadding;
-    border.Margin = _config.Themes.CodeBlockMargin;
-    border.CornerRadius = _config.Themes.CodeBlockCornerRadius;
-        var richTextBlock = new RichTextBlock();
-    richTextBlock.FontFamily = _config.Themes.CodeBlockFontFamily;
-    richTextBlock.Foreground = _config.Themes.CodeBlockForeground;
+        var outer = new Paragraph();
+        TextElement = outer;
 
-#if false
-        if (codeBlock is FencedCodeBlock fencedCodeBlock)
+        if (codeBlock.Lines.Lines is not { } lines)
         {
-//#if !WINAPPSDK
-//            var formatter = new ColorCode.RichTextBlockFormatter(Extensions.GetOneDarkProStyle());
-//#else
-//            var formatter = new ColorCode.RichTextBlockFormatter(Extensions.GetOneDarkProStyle());
-//#endif
-            var stringBuilder = new StringBuilder();
+            return;
+        }
 
-            // go through all the lines backwards and only add the lines to a stack if we have encountered the first non-empty line
-            var lines = fencedCodeBlock.Lines.Lines;
-            var stack = new Stack<string>();
-            var encounteredFirstNonEmptyLine = false;
-            if (lines != null)
+        var theme = config.Themes;
+        var foreground = theme.CodeBlockForeground;
+        var background = theme.CodeBlockBackground;
+        string? language = config.UseCodeSyntaxHighlighting ? (codeBlock as FencedCodeBlock)?.Info : null;
+#if !HAS_UNO
+        if (!string.IsNullOrEmpty(language) && new Windows.UI.ViewManagement.AccessibilitySettings().HighContrast)
+        {
+            language = null;
+        }
+#endif
+        // Match the existing theme and do not share thread-affine XAML brushes across windows.
+        var (supportsColors, dark) = GetColorMode(foreground, background);
+        bool tryColor = !string.IsNullOrEmpty(language) && supportsColors;
+        var brushes = new Dictionary<CodeColor, SolidColorBrush>();
+        var text = new RichTextBlock { FontFamily = theme.CodeBlockFontFamily, Foreground = foreground };
+        for (int i = 0; i < codeBlock.Lines.Count; i++)
+        {
+            var row = new Paragraph();
+            string source = lines[i].ToString();
+            if (tryColor)
             {
-                for (var i = lines.Length - 1; i >= 0; i--)
+                foreach (var token in MarkdownCodeColor.Tokenize(source, language))
                 {
-                    var line = lines[i];
-                    if (String.IsNullOrWhiteSpace(line.ToString()) && !encounteredFirstNonEmptyLine)
+                    var run = new Run { Text = source.Substring(token.Start, token.Length) };
+                    if (token.Color != CodeColor.Plain)
                     {
-                        continue;
+                        if (!brushes.TryGetValue(token.Color, out var brush))
+                        {
+                            brush = new SolidColorBrush(GetSyntaxColor(token.Color, dark));
+                            brushes.Add(token.Color, brush);
+                        }
+
+                        run.Foreground = brush;
                     }
 
-                    encounteredFirstNonEmptyLine = true;
-                    stack.Push(line.ToString());
-                }
-
-                // append all the lines in the stack to the string builder
-                while (stack.Count > 0)
-                {
-                    stringBuilder.AppendLine(stack.Pop());
+                    row.Inlines.Add(run);
                 }
             }
-
-            //formatter.FormatRichTextBlock(stringBuilder.ToString(), fencedCodeBlock.ToLanguage(), richTextBlock);
-        }
-        else
-        {
-#endif
-
-        if (codeBlock.Lines.Lines != null)
-        {
-            foreach (var line in codeBlock.Lines.Lines)
+            else if (source.Length != 0)
             {
-                var paragraph = new Paragraph();
-                var lineString = line.ToString();
-                if (!String.IsNullOrWhiteSpace(lineString))
-                {
-                    paragraph.Inlines.Add(new Run() { Text = lineString });
-                }
-                richTextBlock.Blocks.Add(paragraph);
+                row.Inlines.Add(new Run { Text = source });
             }
 
-            border.Child = richTextBlock;
-            container.Child = border;
-            _paragraph.Inlines.Add(container);
+            text.Blocks.Add(row);
         }
+
+        outer.Inlines.Add(new InlineUIContainer
+        {
+            Child = new Border
+            {
+                Background = background,
+                BorderBrush = theme.CodeBlockBorderBrush,
+                BorderThickness = theme.CodeBlockBorderThickness,
+                Padding = theme.CodeBlockPadding,
+                Margin = theme.CodeBlockMargin,
+                CornerRadius = theme.CodeBlockCornerRadius,
+                Child = text,
+            },
+        });
     }
 
-    public void AddChild(IAddChild child) {}
+    [DynamicWindowsRuntimeCast(typeof(SolidColorBrush))]
+    private static (bool SupportsColors, bool Dark) GetColorMode(Brush foreground, Brush background)
+    {
+        if (foreground is not SolidColorBrush ink)
+        {
+            return (false, false);
+        }
+
+        bool dark = background is SolidColorBrush wash && wash.Color.A == 255
+            ? !IsLight(wash.Color)
+            : IsLight(ink.Color);
+        return (true, dark);
+    }
+
+    private static bool IsLight(Color color) => (color.R * 3 + color.G * 6 + color.B) > 1270;
+
+    private static Color GetSyntaxColor(CodeColor color, bool dark) => (color, dark) switch
+    {
+        (CodeColor.Comment, true) => Color.FromArgb(255, 154, 181, 133),
+        (CodeColor.Comment, false) => Color.FromArgb(255, 56, 105, 50),
+        (CodeColor.String, true) => Color.FromArgb(255, 236, 179, 153),
+        (CodeColor.String, false) => Color.FromArgb(255, 157, 49, 32),
+        (CodeColor.Number, true) => Color.FromArgb(255, 182, 211, 163),
+        (CodeColor.Number, false) => Color.FromArgb(255, 13, 104, 80),
+        (_, true) => Color.FromArgb(255, 142, 199, 249),
+        _ => Color.FromArgb(255, 17, 67, 165),
+    };
+
+    public void AddChild(IAddChild child)
+    {
+    }
 }
