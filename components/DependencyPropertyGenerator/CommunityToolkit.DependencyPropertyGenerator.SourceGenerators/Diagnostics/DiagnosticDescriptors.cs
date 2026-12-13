@@ -110,16 +110,16 @@ internal static class DiagnosticDescriptors
         helpLinkUri: "https://aka.ms/toolkit/labs/windows");
 
     /// <summary>
-    /// <c>The property '{0}' cannot be used to generate a dependency property, as the project is not using C# 'preview', which is required when using the 'IsLocalCachingEnabled' option (add <LangVersion>preview</LangVersion> to your .csproj/.props file)</c>.
+    /// <c>The property '{0}' cannot be used to generate a dependency property, as the project is not using C# 14 or greater, which is required when using the 'IsLocalCacheEnabled' option (add <LangVersion>14.0</LangVersion> to your .csproj/.props file)</c>.
     /// </summary>
-    public static readonly DiagnosticDescriptor LocalCachingRequiresCSharpPreview = new(
+    public static readonly DiagnosticDescriptor LocalCachingRequiresCSharp14 = new(
         id: "WCTDPG0007",
-        title: "Using [GeneratedDependencyProperty] with 'IsLocalCachingEnabled' requires C# 'preview'",
-        messageFormat: """The property '{0}' cannot be used to generate a dependency property, as the project is not using C# 'preview', which is required when using the 'IsLocalCachingEnabled' option (add <LangVersion>preview</LangVersion> to your .csproj/.props file)""",
+        title: "Using [GeneratedDependencyProperty] with 'IsLocalCacheEnabled' requires C# 14",
+        messageFormat: """The property '{0}' cannot be used to generate a dependency property, as the project is not using C# 14 or greater, which is required when using the 'IsLocalCacheEnabled' option (add <LangVersion>14.0</LangVersion> to your .csproj/.props file)""",
         category: DiagnosticCategory,
         defaultSeverity: DiagnosticSeverity.Error,
         isEnabledByDefault: true,
-        description: "Properties annotated with [GeneratedDependencyProperty] and using the 'IsLocalCachingEnabled' option must be contained in a project using C# 'preview'. Make sure to add <LangVersion>preview</LangVersion> to your .csproj/.props file.",
+        description: "Properties annotated with [GeneratedDependencyProperty] and using the 'IsLocalCacheEnabled' option must be contained in a project using C# 14 or greater. Make sure to add <LangVersion>14.0</LangVersion> to your .csproj/.props file.",
         helpLinkUri: "https://aka.ms/toolkit/labs/windows");
 
     /// <summary>

@@ -32,7 +32,7 @@ namespace CommunityToolkit.WinUI;
 /// </summary>
 /// <remarks>
 /// <para>
-/// In order to use this attribute on partial properties, the .NET 9 SDK is required, and C# 13 (or 'preview') must be used.
+/// In order to use this attribute on partial properties, the .NET 10 SDK (Roslyn 5.0) is required, and C# 13 (or greater) must be used. Enabling <see cref="IsLocalCacheEnabled"/> requires C# 14 (or greater).
 /// </para>
 /// </remarks>
 [AttributeUsage(AttributeTargets.Property, AllowMultiple = false, Inherited = false)]

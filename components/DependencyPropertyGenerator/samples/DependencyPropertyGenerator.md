@@ -34,7 +34,7 @@ Install the package that matches your application's XAML framework from the [Com
 
 All packages expose the attribute in the `CommunityToolkit.WinUI` namespace. Install the package in the project that declares the generated properties, not just in an application that references that project.
 
-Use a compiler with Roslyn 4.12 or later, such as the .NET 9 SDK and Visual Studio 2022 version 17.12 or later. Partial properties require C# 13 or later. The compiler requirement does not mean your application must target .NET 9: the generator also supports the UWP and .NET target frameworks provided by the package.
+Use a compiler with Roslyn 5.0 or later, such as the .NET 10 SDK and Visual Studio 2026 (version 18.0) or later. Roslyn 5.0 is the first version that supports C# 14, which the generator needs in order to support the `field` keyword used for local caching. On older compilers the generator is disabled and the build reports warning `WCTDPCFG0002`. Partial properties require C# 13 or later. The compiler requirement does not mean your application must target .NET 10: the generator also supports the UWP and .NET target frameworks provided by the package.
 
 Set the language version explicitly if your project's target framework would otherwise select an older version:
 
@@ -279,11 +279,11 @@ Unimplemented partial hooks and their calls are removed by the C# compiler. Do n
 
 Local caching is an opt-in optimization for properties whose values are read and written exclusively through the generated CLR property. It stores the value in a compiler-generated backing field, avoids `GetValue` on reads, and skips equal-value writes.
 
-The current generator requires C# `preview` when `IsLocalCacheEnabled` is enabled, because the generated implementation uses the `field` keyword:
+The generator requires C# 14 or later when `IsLocalCacheEnabled` is enabled, because the generated implementation uses the `field` keyword:
 
 ```xml
 <PropertyGroup>
-  <LangVersion>preview</LangVersion>
+  <LangVersion>14.0</LangVersion>
 </PropertyGroup>
 ```
 
@@ -491,9 +491,9 @@ Additional code fixes offer **Declare dependency property as field** and **Decla
 
 | Diagnostic or symptom | What to check |
 | --- | --- |
-| `WCTDPCFG0002`, or partial properties have no generated implementation | Use Roslyn 4.12 or later, ensure the generator package is referenced by the declaring project, and check earlier build diagnostics. |
+| `WCTDPCFG0002`, or partial properties have no generated implementation | Use Roslyn 5.0 or later (.NET 10 SDK or Visual Studio 2026), ensure the generator package is referenced by the declaring project, and check earlier build diagnostics. |
 | `WCTDPG0006` | Select C# 13 or later. |
-| `WCTDPG0007` | Select `preview` when using local caching. |
+| `WCTDPG0007` | Select C# 14 or later when using local caching. |
 | `WCTDPG0001` through `WCTDPG0005`, or `WCTDPG0012` | Use an incomplete instance partial property with `get; set;`, a supported property type, and a partial owner deriving from the correct `DependencyObject`. |
 | `WCTDPG0008` | Avoid a property named `Property` with type `object` or `DependencyPropertyChangedEventArgs`, which would cause generated hook name collisions. |
 | `WCTDPG0009`, `WCTDPG0024`, or `WCTDPG0025` | Make the declared nullability contract consistent with defaults and accessor implementations. |

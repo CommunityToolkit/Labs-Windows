@@ -24,16 +24,6 @@ internal static class CompilationExtensions
     }
 
     /// <summary>
-    /// Checks whether a given compilation (assumed to be for C#) is using the preview language version.
-    /// </summary>
-    /// <param name="compilation">The <see cref="Compilation"/> to consider for analysis.</param>
-    /// <returns>Whether <paramref name="compilation"/> is using the preview language version.</returns>
-    public static bool IsLanguageVersionPreview(this Compilation compilation)
-    {
-        return ((CSharpCompilation)compilation).LanguageVersion == LanguageVersion.Preview;
-    }
-
-    /// <summary>
     /// Gets whether the current target is a WinRT application (i.e. legacy UWP).
     /// </summary>
     /// <param name="compilation">The input <see cref="Compilation"/> instance to inspect.</param>
