@@ -54,6 +54,27 @@ partial class Test_DependencyPropertyGenerator
     }
 
     [TestMethod]
+    public void SingleProperty_WithLocalCache_CSharp14_Compiles()
+    {
+        const string source = """
+            using CommunityToolkit.WinUI;
+            using Windows.UI.Xaml;
+
+            namespace MyNamespace;
+
+            public partial class MyControl : DependencyObject
+            {
+                [GeneratedDependencyProperty(IsLocalCacheEnabled = true)]
+                public partial int Value { get; set; }
+            }
+            """;
+
+        Compilation compilation = CSharpGeneratorTest<DependencyPropertyGenerator>.VerifyCompiles(source, LanguageVersion.CSharp14);
+
+        Assert.IsTrue(compilation.SyntaxTrees.Any(tree => Path.GetFileName(tree.FilePath) == "MyNamespace.MyControl.g.cs"));
+    }
+
+    [TestMethod]
     [DynamicData(nameof(GetDefaultValueCallbackCompilationData), DynamicDataSourceType.Method)]
     public void SingleProperty_WithDefaultValueCallback_Compiles(
         string propertyType,

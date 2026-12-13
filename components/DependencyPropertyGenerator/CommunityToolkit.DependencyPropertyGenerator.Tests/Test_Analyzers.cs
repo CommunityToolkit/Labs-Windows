@@ -472,6 +472,7 @@ public class Test_Analyzers
 
     [TestMethod]
     [DataRow(LanguageVersion.CSharp13)]
+    [DataRow(LanguageVersion.CSharp14)]
     [DataRow(LanguageVersion.Preview)]
     public async Task UnsupportedCSharpLanguageVersionAnalyzer_ValidLanguageVersion_DoesNotWarn(LanguageVersion languageVersion)
     {
@@ -515,7 +516,7 @@ public class Test_Analyzers
     [TestMethod]
     [DataRow(LanguageVersion.CSharp10)]
     [DataRow(LanguageVersion.CSharp13)]
-    public async Task UnsupportedCSharpLanguageVersionAnalyzer_CSharp10_RequiresPreview_Warns(LanguageVersion languageVersion)
+    public async Task UnsupportedCSharpLanguageVersionAnalyzer_LocalCaching_RequiresCSharp14_Warns(LanguageVersion languageVersion)
     {
         const string source = """
             using CommunityToolkit.WinUI;
@@ -527,6 +528,27 @@ public class Test_Analyzers
             {
                 [{|WCTDPG0007:GeneratedDependencyProperty(IsLocalCacheEnabled = true)|}]
                 public string? Name { get; set; }
+            }
+            """;
+
+        await CSharpAnalyzerTest<UnsupportedCSharpLanguageVersionAnalyzer>.VerifyAnalyzerAsync(source, languageVersion);
+    }
+
+    [TestMethod]
+    [DataRow(LanguageVersion.CSharp14)]
+    [DataRow(LanguageVersion.Preview)]
+    public async Task UnsupportedCSharpLanguageVersionAnalyzer_LocalCaching_ValidLanguageVersion_DoesNotWarn(LanguageVersion languageVersion)
+    {
+        const string source = """
+            using CommunityToolkit.WinUI;
+            using Windows.UI.Xaml.Controls;
+
+            namespace MyApp;
+
+            public partial class MyControl : Control
+            {
+                [GeneratedDependencyProperty(IsLocalCacheEnabled = true)]
+                public partial string? {|CS9248:Name|} { get; set; }
             }
             """;
 

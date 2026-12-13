@@ -115,7 +115,7 @@ internal static class CSharpGeneratorTest<TGenerator>
         GeneratorDriver driver = CSharpGeneratorDriver.Create(
             generators: [new TGenerator().AsSourceGenerator()],
             optionsProvider: DependencyPropertyGeneratorAnalyzerConfigOptionsProvider.Instance,
-            driverOptions: new GeneratorDriverOptions(IncrementalGeneratorOutputKind.None, trackIncrementalGeneratorSteps: true));
+            driverOptions: new GeneratorDriverOptions(IncrementalGeneratorOutputKind.None, trackIncrementalGeneratorSteps: true)).WithUpdatedParseOptions(compilation.SyntaxTrees.First().Options);
 
         // Run the generator on the initial sources
         driver = driver.RunGenerators(compilation);
