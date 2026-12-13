@@ -49,11 +49,23 @@
            Text="This project is referencing the '[GeneratedDependencyProperty]' .dll file, but it's also enabling the embedded mode for its public APIs. The embedded mode can only be used when the .dll file is not being referenced. Make sure to use 'PrivateAssets=&quot;all&quot;' and 'ExcludeAssets=&quot;compile;runtime&quot;' in the '&lt;PackageReference&gt;' element for the NuGet package." />
   </Target>
 
-  <!-- Check the Roslyn version and warn if it's not high enough (we don't need to remove the analyzers, as they're leveraging multi-targeting) -->
-  <Target Name="CommunityToolkitGeneratedDependencyPropertyWarnForRoslynVersionNotHighEnough"
+  <!-- Get the analyzers (the source generator and the code fixer) from the current NuGet package -->
+  <Target Name="CommunityToolkitGeneratedDependencyPropertyGatherAnalyzers">
+    <ItemGroup>
+      <CommunityToolkitGeneratedDependencyPropertyAnalyzer Include="@(Analyzer)" Condition="'%(Analyzer.NuGetPackageId)' == '$(MSBuildThisFileName)'" />
+    </ItemGroup>
+  </Target>
+
+  <!--
+    Remove the analyzers and emit a warning if using Roslyn < 5.0. The generator requires Roslyn 5.0, as that's the first version
+    that supports C# 14 (which is needed for the 'field' keyword, used when local caching is enabled). The analyzers are packed
+    in a Roslyn-versioned folder, so NuGet and the SDK shouldn't load them on older versions, but removing them explicitly makes
+    sure that they're never loaded by tooling that doesn't understand versioned analyzer folders.
+  -->
+  <Target Name="CommunityToolkitGeneratedDependencyPropertyRemoveAnalyzersForOldRoslyn"
           Condition="'$(CSharpCoreTargetsPath)' != ''"
-          DependsOnTargets="ResolveAssemblyReferences"
-          BeforeTargets="CoreCompile">
+          AfterTargets="ResolvePackageDependenciesForBuild;ResolveNuGetPackageAssets"
+          DependsOnTargets="CommunityToolkitGeneratedDependencyPropertyGatherAnalyzers">
 
     <!--
       Use the CSharpCoreTargetsPath property to find the version of the compiler we are using. This is the same mechanism
@@ -71,17 +83,36 @@
       <CommunityToolkitGeneratedDependencyPropertyCurrentCompilerVersion>@(CommunityToolkitGeneratedDependencyPropertyCurrentCompilerAssemblyIdentity->'%(Version)')</CommunityToolkitGeneratedDependencyPropertyCurrentCompilerVersion>
 
       <!-- The CurrentCompilerVersionIsNotNewEnough property can now be defined based on the Roslyn assembly version -->
-      <CommunityToolkitGeneratedDependencyPropertyCurrentCompilerVersionIsNotNewEnough Condition="$([MSBuild]::VersionLessThan($(CommunityToolkitGeneratedDependencyPropertyCurrentCompilerVersion), 4.12))">true</CommunityToolkitGeneratedDependencyPropertyCurrentCompilerVersionIsNotNewEnough>
+      <CommunityToolkitGeneratedDependencyPropertyCurrentCompilerVersionIsNotNewEnough Condition="$([MSBuild]::VersionLessThan($(CommunityToolkitGeneratedDependencyPropertyCurrentCompilerVersion), 5.0))">true</CommunityToolkitGeneratedDependencyPropertyCurrentCompilerVersionIsNotNewEnough>
     </PropertyGroup>
 
-    <!-- 
+    <!-- If the Roslyn version is < 5.0, disable the source generators and the code fixers -->
+    <ItemGroup Condition="'$(CommunityToolkitGeneratedDependencyPropertyCurrentCompilerVersionIsNotNewEnough)' == 'true'">
+      <Analyzer Remove="@(CommunityToolkitGeneratedDependencyPropertyAnalyzer)" />
+    </ItemGroup>
+
+    <!--
       If the source generators are disabled, also emit a warning. This would've been produced by MSBuild itself as well, but
-      emitting this manually lets us customize the message to inform developers as to why exactly the generators won't work.
+      emitting this manually lets us customize the message to inform developers as to why exactly the generators have been
+      disabled, and that the '[GeneratedDependencyProperty]' attribute will not work at all unless a more up to date IDE or
+      compiler version are used.
     -->
-    <Warning Condition ="'$(CommunityToolkitGeneratedDependencyPropertyCurrentCompilerVersionIsNotNewEnough)' == 'true'"
+    <Warning Condition="'$(CommunityToolkitGeneratedDependencyPropertyCurrentCompilerVersionIsNotNewEnough)' == 'true'"
              Code="WCTDPCFG0002"
              HelpLink="https://aka.ms/toolkit/labs/windows"
-             Text="The '[GeneratedDependencyProperty]' generators are not available on the current configuration, as they need Roslyn 4.12 in order to work. Make sure to update your IDE (eg. Visual Studio 17.12 or greater) and .NET SDK (.NET 9.0.100 SDK or greater)."/>
+             Text="The '[GeneratedDependencyProperty]' generators have been disabled on the current configuration, as they need Roslyn 5.0 in order to work. The '[GeneratedDependencyProperty]' attribute requires the source generators to run in order to generate dependency properties, so it cannot be used without a more up to date IDE (eg. Visual Studio 2026 or greater) or .NET SDK version (.NET 10.0.100 SDK or greater)."/>
+  </Target>
+
+  <!-- Remove the analyzers if Roslyn is missing -->
+  <Target Name="CommunityToolkitGeneratedDependencyPropertyRemoveAnalyzersForRoslynNotFound"
+          Condition="'$(CSharpCoreTargetsPath)' == ''"
+          AfterTargets="ResolvePackageDependenciesForBuild;ResolveNuGetPackageAssets"
+          DependsOnTargets="CommunityToolkitGeneratedDependencyPropertyGatherAnalyzers">
+
+    <!-- If no Roslyn assembly could be found, just remove the analyzers without emitting a warning -->
+    <ItemGroup>
+      <Analyzer Remove="@(CommunityToolkitGeneratedDependencyPropertyAnalyzer)" />
+    </ItemGroup>
   </Target>
 
 </Project>
