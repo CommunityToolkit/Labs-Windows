@@ -391,19 +391,19 @@ which renders in:
 
 ![Helpers Image](https://raw.githubusercontent.com/CommunityToolkit/WindowsCommunityToolkit/main/Microsoft.Toolkit.Uwp.SampleApp/Assets/Helpers.png)
 
-Rendering Images is now supported through prefix. use property **UriPrefix**
+Relative image paths are resolved against the **BaseUrl** of the config, or against the app package if no base URL is set.
 
 &nbsp;
 
-Example: if you set **UriPrefix** to **ms-appx://** then
+Example: without a **BaseUrl**, local images are loaded from **ms-appx:///** so
 
->\!\[Local Image](/Assets/NotificationAssets/Sunny-Square.png)
+>\!\[Local Image](/Assets/MarkdownTextBlock.png)
 
 &nbsp;
 
 renders in
 
-![Local Image](/Assets/NotificationAssets/Sunny-Square.png)
+![Local Image](/Assets/MarkdownTextBlock.png)
 
 You can also specify image width like this:
 

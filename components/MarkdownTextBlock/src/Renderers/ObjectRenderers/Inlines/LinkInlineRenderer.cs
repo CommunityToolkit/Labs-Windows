@@ -4,11 +4,13 @@
 
 using Markdig.Syntax.Inlines;
 using CommunityToolkit.WinUI.Controls.TextElements;
+using WinRT;
 
 namespace CommunityToolkit.WinUI.Controls.Renderers.ObjectRenderers.Inlines;
 
 internal class LinkInlineRenderer : UWPObjectRenderer<LinkInline>
 {
+    [DynamicWindowsRuntimeCast(typeof(HyperlinkButton))]
     protected override void Write(WinUIRenderer renderer, LinkInline link)
     {
         if (renderer == null) throw new ArgumentNullException(nameof(renderer));

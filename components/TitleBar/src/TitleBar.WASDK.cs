@@ -8,6 +8,7 @@ using Microsoft.UI;
 using Microsoft.UI.Input;
 using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml.Media;
+using WinRT;
 
 namespace CommunityToolkit.WinUI.Controls;
 
@@ -21,6 +22,9 @@ public partial class TitleBar : Control
     ContentPresenter? PART_ContentPresenter;
     ContentPresenter? PART_FooterPresenter;
 
+    [DynamicWindowsRuntimeCast(typeof(MenuFlyout))]
+    [DynamicWindowsRuntimeCast(typeof(FrameworkElement))]
+    [DynamicWindowsRuntimeCast(typeof(ContentPresenter))]
     private void SetWASDKTitleBar()
     {
         if (this.Window == null)

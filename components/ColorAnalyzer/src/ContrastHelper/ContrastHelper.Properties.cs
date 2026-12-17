@@ -4,6 +4,7 @@
 
 using Windows.Graphics.Printing;
 using Windows.UI;
+using WinRT;
 
 namespace CommunityToolkit.WinUI.Helpers;
 
@@ -149,6 +150,7 @@ public partial class ContrastHelper
     /// </remarks>
     public static void SetOriginalColor(DependencyObject obj, Color color) => obj.SetValue(OriginalColorProperty, color);
 
+    [DynamicWindowsRuntimeCast(typeof(DependencyObject))]
     private static DependencyObject GetCallbackObject(DependencyObject obj) => (DependencyObject)obj.GetValue(CallbackObjectProperty);
 
     private static void SetCallbackObject(DependencyObject obj, DependencyObject dp) => obj.SetValue(CallbackObjectProperty, dp);

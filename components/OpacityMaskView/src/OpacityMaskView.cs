@@ -13,6 +13,8 @@ using Windows.UI.Xaml.Hosting;
 using Windows.UI.Xaml.Shapes;
 #endif
 
+using WinRT;
+
 namespace CommunityToolkit.WinUI.Controls;
 
 /// <summary>
@@ -54,11 +56,15 @@ public partial class OpacityMaskView : ContentControl
     /// </summary>
     public UIElement? OpacityMask
     {
+        [DynamicWindowsRuntimeCast(typeof(UIElement))]
         get => (UIElement?)GetValue(OpacityMaskProperty);
         set => SetValue(OpacityMaskProperty, value);
     }
 
     /// <inheritdoc />
+    [DynamicWindowsRuntimeCast(typeof(Grid))]
+    [DynamicWindowsRuntimeCast(typeof(ContentPresenter))]
+    [DynamicWindowsRuntimeCast(typeof(Border))]
     protected override void OnApplyTemplate()
     {
         base.OnApplyTemplate();
@@ -97,6 +103,7 @@ public partial class OpacityMaskView : ContentControl
         return brush;
     }
 
+    [DynamicWindowsRuntimeCast(typeof(UIElement))]
     private static void OnOpacityMaskChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
     {
         OpacityMaskView self = (OpacityMaskView)d;

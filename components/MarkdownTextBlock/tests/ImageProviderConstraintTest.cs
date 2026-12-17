@@ -5,6 +5,11 @@
 using CommunityToolkit.Tooling.TestGen;
 using CommunityToolkit.Tests;
 using CommunityToolkit.WinUI.Controls;
+#if WINAPPSDK
+using Microsoft.UI.Xaml.Media.Imaging;
+#else
+using Windows.UI.Xaml.Media.Imaging;
+#endif
 
 namespace MarkdownTextBlockTests;
 
@@ -38,7 +43,7 @@ public partial class ImageProviderConstraintTest : VisualUITestBase
                 // Simulate a 100x100 image with natural dimensions
                 Width = _width,
                 Height = _height,
-                Source = new Microsoft.UI.Xaml.Media.Imaging.BitmapImage()
+                Source = new BitmapImage()
             };
             return Task.FromResult(image);
         }

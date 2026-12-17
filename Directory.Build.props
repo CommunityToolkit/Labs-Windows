@@ -6,6 +6,8 @@
     <PackageIdPrefix>CommunityToolkit.Labs</PackageIdPrefix>
     <RepositoryDirectory>$([MSBuild]::EnsureTrailingSlash('$(MSBuildThisFileDirectory)'))</RepositoryDirectory>
     <ToolingDirectory>$(RepositoryDirectory)tooling</ToolingDirectory>    
+    <!-- Lets the Uno heads render the documentation with the local component instead of its package, see tooling's App.Head.Uno.props -->
+    <ToolkitMarkdownTextBlockSourceProject>$(RepositoryDirectory)components\MarkdownTextBlock\src\CommunityToolkit.WinUI.Controls.MarkdownTextBlock.csproj</ToolkitMarkdownTextBlockSourceProject>
     <EnableNETAnalyzers>true</EnableNETAnalyzers>
   </PropertyGroup>
 

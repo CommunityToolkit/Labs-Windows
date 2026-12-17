@@ -4,6 +4,7 @@
 
 using CommunityToolkit.WinUI.Controls.Renderers;
 using Markdig.Syntax;
+using WinRT;
 
 namespace CommunityToolkit.WinUI.Controls.TextElements;
 
@@ -48,6 +49,12 @@ internal class MyParagraph : IAddChild
         }
     }
 
+    [DynamicWindowsRuntimeCast(typeof(Inline))]
+#if !WINAPPSDK
+    [DynamicWindowsRuntimeCast(typeof(Windows.UI.Xaml.Documents.Block))]
+#else
+    [DynamicWindowsRuntimeCast(typeof(Microsoft.UI.Xaml.Documents.Block))]
+#endif
     public void AddChild(IAddChild child)
     {
         if (child.TextElement is Inline inlineChild)

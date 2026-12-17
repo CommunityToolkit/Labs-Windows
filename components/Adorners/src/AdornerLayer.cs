@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for more information.
 
 using CommunityToolkit.WinUI.Future;
+using WinRT;
 
 namespace CommunityToolkit.WinUI;
 
@@ -19,6 +20,7 @@ public partial class AdornerLayer : Canvas
     /// </summary>
     /// <param name="obj">The <see cref="FrameworkElement"/> to retrieve the adorner from.</param>
     /// <returns>The <see cref="UIElement"/> attached as an adorner.</returns>
+    [DynamicWindowsRuntimeCast(typeof(UIElement))]
     public static UIElement GetXaml(FrameworkElement obj)
     {
         return (UIElement)obj.GetValue(XamlProperty);
@@ -60,6 +62,8 @@ public partial class AdornerLayer : Canvas
         }
     }
 
+    [DynamicWindowsRuntimeCast(typeof(FrameworkElement))]
+    [DynamicWindowsRuntimeCast(typeof(UIElement))]
     private static async void OnXamlPropertyChanged(DependencyObject dependencyObject, DependencyPropertyChangedEventArgs args)
     {
         if (dependencyObject is FrameworkElement fe)
@@ -89,6 +93,7 @@ public partial class AdornerLayer : Canvas
         }
     }
 
+    [DynamicWindowsRuntimeCast(typeof(FrameworkElement))]
     private static async void XamlPropertyFrameworkElement_Loaded(object sender, RoutedEventArgs e)
     {
         if (sender is FrameworkElement fe)
@@ -114,6 +119,9 @@ public partial class AdornerLayer : Canvas
     /// </summary>
     /// <param name="adornedElement">Element to adorn.</param>
     /// <returns>Loaded <see cref="AdornerLayer"/> responsible for that element.</returns>
+    [DynamicWindowsRuntimeCast(typeof(ScrollViewer))]
+    [DynamicWindowsRuntimeCast(typeof(FrameworkElement))]
+    [DynamicWindowsRuntimeCast(typeof(Grid))]
     public static async Task<AdornerLayer?> GetAdornerLayerAsync(FrameworkElement adornedElement)
     {
         // 1. Find Adorner Layer for element or top-most element

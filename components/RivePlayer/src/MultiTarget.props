@@ -4,6 +4,7 @@
       MultiTarget is a custom property that indicates which target a project is designed to be built for / run on.
       Used to create project references, generate solution files, enable/disable TargetFrameworks, and build nuget packages.
     -->
-      <MultiTarget>uwp;wasm;</MultiTarget>
+      <!-- UWP is not supported: SkiaSharp.Views has no modern .NET UWP support (it only shipped for the legacy 'uap10.0' target) -->
+      <MultiTarget>wasm;</MultiTarget>
   </PropertyGroup>
 </Project>

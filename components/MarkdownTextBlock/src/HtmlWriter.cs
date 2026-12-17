@@ -6,11 +6,13 @@ using HtmlAgilityPack;
 using CommunityToolkit.WinUI.Controls.Renderers;
 using CommunityToolkit.WinUI.Controls.TextElements.Html;
 using CommunityToolkit.WinUI.Controls.TextElements;
+using WinRT;
 
 namespace CommunityToolkit.WinUI.Controls;
 
 internal class HtmlWriter
 {
+    [DynamicWindowsRuntimeCast(typeof(HyperlinkButton))]
     public static void WriteHtml(WinUIRenderer renderer, HtmlNodeCollection nodes)
     {
         if (nodes == null || nodes.Count == 0) return;

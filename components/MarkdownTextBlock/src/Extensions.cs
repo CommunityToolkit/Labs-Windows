@@ -365,7 +365,7 @@ public static class Extensions
         else
         {
             // Try to find the next insertion position by moving one symbol forward
-            TextPointer next = position.GetPositionAtOffset(1, logicalDirection);
+            TextPointer? next = position.GetPositionAtOffset(1, logicalDirection);
             // If there is no next position, return null
             if (next == null)
             {
@@ -384,7 +384,7 @@ public static class Extensions
         // Get the character rect of the current position
         Rect currentRect = position.GetCharacterRect(logicalDirection);
         // Try to get the next position by moving one symbol forward
-        TextPointer next = position.GetPositionAtOffset(1, logicalDirection);
+        TextPointer? next = position.GetPositionAtOffset(1, logicalDirection);
         // If there is no next position, return false
         if (next == null)
         {
@@ -420,7 +420,8 @@ public static class Extensions
         var validUrl = RemoveImageSize(url);
         Uri result;
 #pragma warning disable CS8600 // Converting null literal or possible null value to non-nullable type.
-        if (Uri.TryCreate(validUrl, UriKind.Absolute, out result))
+        // Without a scheme, an absolute path (like '/Assets/image.png') is a file URI on the platforms that use Unix paths (all Uno targets except Windows)
+        if (Uri.TryCreate(validUrl, UriKind.Absolute, out result) && (!result.IsFile || validUrl.StartsWith("file:", StringComparison.OrdinalIgnoreCase)))
         {
             //the url is already absolute
             return result;

@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for more information.
 
 using HtmlAgilityPack;
+using WinRT;
 
 namespace CommunityToolkit.WinUI.Controls.TextElements.Html;
 
@@ -30,6 +31,7 @@ internal class MyInline : IAddChild
         _inlineUIContainer.Child = _richTextBlock;
     }
 
+    [DynamicWindowsRuntimeCast(typeof(Inline))]
     public void AddChild(IAddChild child)
     {
         if (child.TextElement is Inline inlineChild)

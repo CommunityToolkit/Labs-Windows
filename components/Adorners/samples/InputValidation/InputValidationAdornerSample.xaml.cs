@@ -7,6 +7,7 @@ using CommunityToolkit.Mvvm.Input;
 using CommunityToolkit.WinUI;
 
 using System.ComponentModel.DataAnnotations;
+using System.Diagnostics.CodeAnalysis;
 
 using INotifyDataErrorInfo = System.ComponentModel.INotifyDataErrorInfo;
 using DataErrorsChangedEventArgs = System.ComponentModel.DataErrorsChangedEventArgs;
@@ -16,7 +17,14 @@ namespace AdornersExperiment.Samples.InputValidation;
 [ToolkitSample(id: nameof(InputValidationAdornerSample), "Input Validation Adorner", description: "A sample for showing how to use an Adorner for any Input Validation with INotifyDataErrorInfo.")]
 public sealed partial class InputValidationAdornerSample : Page
 {
+    // The Apple SDKs always run the trim analyzer. This sample isn't trimmed, so don't flow the ViewModel's requirement further.
+#if __IOS__ || __MACOS__
+#pragma warning disable IL2026
+#endif
     public ValidationFormWidgetViewModel ViewModel { get; } = new();
+#if __IOS__ || __MACOS__
+#pragma warning restore IL2026
+#endif
 
     public InputValidationAdornerSample()
     {
@@ -29,6 +37,7 @@ public sealed partial class InputValidationAdornerSample : Page
 /// Via the <see cref="ObservableValidator"/> base class from the MVVM Toolkit.
 /// Example modified from the MVVM Toolkit Sample App.
 /// </summary>
+[RequiresUnreferencedCode("ObservableValidator and DataAnnotations validation use reflection over the properties of the ViewModel.")]
 public partial class ValidationFormWidgetViewModel : ObservableValidator
 {
     public event EventHandler? FormSubmissionCompleted;

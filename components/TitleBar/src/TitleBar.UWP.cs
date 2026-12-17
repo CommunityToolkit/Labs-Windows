@@ -6,6 +6,7 @@
 using Windows.ApplicationModel.Core;
 using Windows.UI.ViewManagement;
 using Windows.UI;
+using WinRT;
 
 namespace CommunityToolkit.WinUI.Controls;
 
@@ -15,6 +16,7 @@ public partial class TitleBar : Control
 {
     Grid? PART_DragRegion;
 
+    [DynamicWindowsRuntimeCast(typeof(Grid))]
     private void SetUWPTitleBar()
     {
         if (AutoConfigureCustomTitleBar)

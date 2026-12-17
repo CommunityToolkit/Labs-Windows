@@ -17,6 +17,8 @@ internal class MyInlineCode : IAddChild
         get => _inlineContainer;
     }
 
+    public string Content => _codeInline.Content.ToString();
+
     public MyInlineCode(CodeInline codeInline, MarkdownConfig config)
     {
         _codeInline = codeInline;

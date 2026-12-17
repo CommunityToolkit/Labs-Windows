@@ -22,9 +22,9 @@
                           Speed="256">
             <interactivity:Interaction.Behaviors>
                 <interactivity:EventTriggerBehavior EventName="PointerEntered"
-                                                    SourceObject="{Binding ElementName=Loop1Marquee}">
+                                                    SourceObject="{x:Bind Loop1Marquee}">
                     <interactivity:CallMethodAction MethodName="StartMarquee"
-                                                    TargetObject="{Binding ElementName=Loop1Marquee}" />
+                                                    TargetObject="{x:Bind Loop1Marquee}" />
                 </interactivity:EventTriggerBehavior>
             </interactivity:Interaction.Behaviors>
         </controls:Marquee>
@@ -56,14 +56,14 @@
             </controls:Marquee.ContentTemplate>
             <interactivity:Interaction.Behaviors>
                 <interactivity:EventTriggerBehavior EventName="PointerEntered"
-                                                    SourceObject="{Binding ElementName=MarqueeControl}">
+                                                    SourceObject="{x:Bind MarqueeControl}">
                     <interactivity:CallMethodAction MethodName="PauseMarquee"
-                                                    TargetObject="{Binding ElementName=MarqueeControl}" />
+                                                    TargetObject="{x:Bind MarqueeControl}" />
                 </interactivity:EventTriggerBehavior>
                 <interactivity:EventTriggerBehavior EventName="PointerExited"
-                                                    SourceObject="{Binding ElementName=MarqueeControl}">
+                                                    SourceObject="{x:Bind MarqueeControl}">
                     <interactivity:CallMethodAction MethodName="StartMarquee"
-                                                    TargetObject="{Binding ElementName=MarqueeControl}" />
+                                                    TargetObject="{x:Bind MarqueeControl}" />
                 </interactivity:EventTriggerBehavior>
             </interactivity:Interaction.Behaviors>
         </controls:Marquee>

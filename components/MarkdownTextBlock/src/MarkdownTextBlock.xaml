@@ -17,7 +17,30 @@
                           Background="{TemplateBinding Background}"
                           BorderBrush="{TemplateBinding BorderBrush}"
                           BorderThickness="{TemplateBinding BorderThickness}"
-                          CornerRadius="{TemplateBinding CornerRadius}" />
+                          CornerRadius="{TemplateBinding CornerRadius}">
+                        <!--
+                            The default brushes of the themes (see MarkdownThemes). Their values follow the theme of the control, and the
+                            control reads them from these elements. The names are the keys of the brushes followed by 'Probe'.
+                        -->
+                        <Border x:Name="TextFillColorPrimaryBrushProbe"
+                                Background="{ThemeResource TextFillColorPrimaryBrush}"
+                                Visibility="Collapsed" />
+                        <Border x:Name="CardStrokeColorDefaultBrushProbe"
+                                Background="{ThemeResource CardStrokeColorDefaultBrush}"
+                                Visibility="Collapsed" />
+                        <Border x:Name="CardBackgroundFillColorSecondaryBrushProbe"
+                                Background="{ThemeResource CardBackgroundFillColorSecondaryBrush}"
+                                Visibility="Collapsed" />
+                        <Border x:Name="CardBackgroundFillColorDefaultBrushProbe"
+                                Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                                Visibility="Collapsed" />
+                        <Border x:Name="DividerStrokeColorDefaultBrushProbe"
+                                Background="{ThemeResource DividerStrokeColorDefaultBrush}"
+                                Visibility="Collapsed" />
+                        <Border x:Name="AccentTextFillColorPrimaryBrushProbe"
+                                Background="{ThemeResource AccentTextFillColorPrimaryBrush}"
+                                Visibility="Collapsed" />
+                    </Grid>
                 </ControlTemplate>
             </Setter.Value>
         </Setter>

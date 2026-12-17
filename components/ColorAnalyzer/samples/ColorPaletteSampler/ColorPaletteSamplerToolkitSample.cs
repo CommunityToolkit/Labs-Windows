@@ -2,6 +2,8 @@
 // The .NET Foundation licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for more information.
 
+using WinRT;
+
 namespace ColorAnalyzerExperiment.Samples;
 
 public abstract partial class ColorPaletteSamplerToolkitSampleBase : Page
@@ -24,6 +26,7 @@ public abstract partial class ColorPaletteSamplerToolkitSampleBase : Page
 
     public ImageSource SelectedImage
     {
+        [DynamicWindowsRuntimeCast(typeof(ImageSource))]
         get => (ImageSource)GetValue(SelectedImageProperty);
         set => SetValue(SelectedImageProperty, value);
     }

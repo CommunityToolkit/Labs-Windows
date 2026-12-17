@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for more information.
 
 using Windows.UI;
+using WinRT;
 
 namespace CommunityToolkit.WinUI.Helpers;
 
@@ -59,6 +60,9 @@ public partial class ContrastHelper
     /// belonging to <paramref name="d"/>.
     /// </param>
     /// <returns>The <see cref="SolidColorBrush"/> for <paramref name="d"/>.</returns>
+    [DynamicWindowsRuntimeCast(typeof(SolidColorBrush))]
+    [DynamicWindowsRuntimeCast(typeof(TextBlock))]
+    [DynamicWindowsRuntimeCast(typeof(Control))]
     private static SolidColorBrush? FindBrush(DependencyObject d, out DependencyProperty? dp)
     {
         (SolidColorBrush? brush, dp) = d switch
@@ -72,6 +76,9 @@ public partial class ContrastHelper
         return brush;
     }
 
+    [DynamicWindowsRuntimeCast(typeof(SolidColorBrush))]
+    [DynamicWindowsRuntimeCast(typeof(TextBlock))]
+    [DynamicWindowsRuntimeCast(typeof(Control))]
     private static void UpdateContrastedProperties(DependencyObject d, Color color)
     {
         // Block the original color from updating
