@@ -191,7 +191,7 @@ public sealed partial class Ribbon : Control
                     for (var i = 0; i < e.OldItems.Count; i++)
                     {
                         var element = (UIElement?)e.OldItems[i] ?? throw new ArgumentException("Item must not be null");
-                        _panel.Children.Insert(e.OldStartingIndex, element);
+                        _panel.Children.RemoveAt(e.OldStartingIndex);
                     }
                 }
                 break;
