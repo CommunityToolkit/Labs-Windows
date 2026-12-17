@@ -3,7 +3,7 @@
 // See the LICENSE file in the project root for more information.
 
 using System.Numerics;
-#if WINDOWS_WINAPPSDK
+#if WINUI3
 using Microsoft.UI.Composition;
 using Microsoft.UI.Xaml.Hosting;
 using Microsoft.UI.Xaml.Shapes;
@@ -35,7 +35,7 @@ public partial class OpacityMaskView : ContentControl
     private const string MaskContainerTemplateName = "PART_MaskContainer";
     private const string RootGridTemplateName = "PART_RootGrid";
 
-#if WINDOWS_WINAPPSDK
+#if WINUI3
     private readonly Compositor _compositor = CompositionTarget.GetCompositorForCurrentThread();
 #else
     private readonly Compositor _compositor = Window.Current.Compositor;
