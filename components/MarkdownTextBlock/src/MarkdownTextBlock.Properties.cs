@@ -11,17 +11,17 @@ public partial class MarkdownTextBlock
     /// <summary>
     /// Identifies the <see cref="Config"/> dependency property.
     /// </summary>
-    private static readonly DependencyProperty ConfigProperty = DependencyProperty.Register(
+    public static readonly DependencyProperty ConfigProperty = DependencyProperty.Register(
         nameof(Config),
         typeof(MarkdownConfig),
         typeof(MarkdownTextBlock),
-        new PropertyMetadata(new MarkdownConfig(), OnConfigChanged)
+        new PropertyMetadata(null, OnConfigChanged)
     );
 
     /// <summary>
     /// Identifies the <see cref="Text"/> dependency property.
     /// </summary>
-    private static readonly DependencyProperty TextProperty = DependencyProperty.Register(
+    public static readonly DependencyProperty TextProperty = DependencyProperty.Register(
         nameof(Text),
         typeof(string),
         typeof(MarkdownTextBlock),
@@ -30,7 +30,7 @@ public partial class MarkdownTextBlock
     /// <summary>
     /// Identifies the <see cref="UseEmphasisExtras"/> dependency property.
     /// </summary>
-    private static readonly DependencyProperty UseEmphasisExtrasProperty = DependencyProperty.Register(
+    public static readonly DependencyProperty UseEmphasisExtrasProperty = DependencyProperty.Register(
         nameof(UseEmphasisExtras),
         typeof(bool),
         typeof(MarkdownTextBlock),
@@ -39,7 +39,7 @@ public partial class MarkdownTextBlock
     /// <summary>
     /// Identifies the <see cref="UsePipeTables"/> dependency property.
     /// </summary>
-    private static readonly DependencyProperty UsePipeTablesProperty = DependencyProperty.Register(
+    public static readonly DependencyProperty UsePipeTablesProperty = DependencyProperty.Register(
         nameof(UsePipeTables),
         typeof(bool),
         typeof(MarkdownTextBlock),
@@ -48,7 +48,7 @@ public partial class MarkdownTextBlock
     /// <summary>
     /// Identifies the <see cref="UseListExtras"/> dependency property.
     /// </summary>
-    private static readonly DependencyProperty UseListExtrasProperty = DependencyProperty.Register(
+    public static readonly DependencyProperty UseListExtrasProperty = DependencyProperty.Register(
         nameof(UseListExtras),
         typeof(bool),
         typeof(MarkdownTextBlock),
@@ -57,7 +57,7 @@ public partial class MarkdownTextBlock
     /// <summary>
     /// Identifies the <see cref="UseTaskLists"/> dependency property.
     /// </summary>
-    private static readonly DependencyProperty UseTaskListsProperty = DependencyProperty.Register(
+    public static readonly DependencyProperty UseTaskListsProperty = DependencyProperty.Register(
         nameof(UseTaskLists),
         typeof(bool),
         typeof(MarkdownTextBlock),
@@ -66,26 +66,26 @@ public partial class MarkdownTextBlock
     /// <summary>
     /// Identifies the <see cref="UseAutoLinks"/> dependency property.
     /// </summary>
-    private static readonly DependencyProperty UseAutoLinksProperty = DependencyProperty.Register(
+    public static readonly DependencyProperty UseAutoLinksProperty = DependencyProperty.Register(
         nameof(UseAutoLinks),
         typeof(bool),
         typeof(MarkdownTextBlock),
         new PropertyMetadata(false));
 
     /// <summary>
-    /// Identifies the <see cref="DisableHtmlProperty"/> dependency property.
+    /// Identifies the <see cref="DisableHtml"/> dependency property.
     /// </summary>
-    private static readonly DependencyProperty DisableHtmlProperty = DependencyProperty.Register(
-        nameof(DisableHtmlProperty),
+    public static readonly DependencyProperty DisableHtmlProperty = DependencyProperty.Register(
+        nameof(DisableHtml),
         typeof(bool),
         typeof(MarkdownTextBlock),
         new PropertyMetadata(false));
 
     /// <summary>
-    /// Identifies the <see cref="DisableLinksProperty"/> dependency property.
+    /// Identifies the <see cref="DisableLinks"/> dependency property.
     /// </summary>
-    private static readonly DependencyProperty DisableLinksProperty = DependencyProperty.Register(
-        nameof(DisableLinksProperty),
+    public static readonly DependencyProperty DisableLinksProperty = DependencyProperty.Register(
+        nameof(DisableLinks),
         typeof(bool),
         typeof(MarkdownTextBlock),
         new PropertyMetadata(false));
@@ -93,7 +93,7 @@ public partial class MarkdownTextBlock
     /// <summary>
     /// Identifies the <see cref="UseSoftlineBreakAsHardlineBreak"/> dependency property.
     /// </summary>
-    private static readonly DependencyProperty UseSoftlineBreakAsHardlineBreakProperty = DependencyProperty.Register(
+    public static readonly DependencyProperty UseSoftlineBreakAsHardlineBreakProperty = DependencyProperty.Register(
         nameof(UseSoftlineBreakAsHardlineBreak),
         typeof(bool),
         typeof(MarkdownTextBlock),
@@ -111,23 +111,18 @@ public partial class MarkdownTextBlock
     /// <summary>
     /// Identifies the <see cref="IsTextSelectionEnabled"/> dependency property.
     /// </summary>
-    private static readonly DependencyProperty IsTextSelectionEnabledProperty = DependencyProperty.Register(
+    public static readonly DependencyProperty IsTextSelectionEnabledProperty = DependencyProperty.Register(
         nameof(IsTextSelectionEnabled),
         typeof(bool),
         typeof(MarkdownTextBlock),
         new PropertyMetadata(false, OnIsTextSelectionEnabledChanged));
 
-    private static void OnIsTextSelectionEnabledChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
-    {
-        if (d is MarkdownTextBlock mtb && mtb._document != null)
-        {
-            mtb._document.RichTextBlock.IsTextSelectionEnabled = (bool)e.NewValue;
-        }
-    }
-
+    /// <summary>
+    /// Gets or sets the <see cref="MarkdownConfig"/> that configures images, links and the themes of the control.
+    /// </summary>
     public MarkdownConfig Config
     {
-        get => (MarkdownConfig)GetValue(ConfigProperty);
+        get => (MarkdownConfig?)GetValue(ConfigProperty) ?? (_defaultConfig ??= new MarkdownConfig());
         set => SetValue(ConfigProperty, value);
     }
 
@@ -228,5 +223,13 @@ public partial class MarkdownTextBlock
     {
         get => (bool)GetValue(IsTextSelectionEnabledProperty);
         set => SetValue(IsTextSelectionEnabledProperty, value);
+    }
+
+    private static void OnIsTextSelectionEnabledChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+    {
+        if (d is MarkdownTextBlock mtb && mtb._document != null)
+        {
+            mtb._document.RichTextBlock.IsTextSelectionEnabled = (bool)e.NewValue;
+        }
     }
 }

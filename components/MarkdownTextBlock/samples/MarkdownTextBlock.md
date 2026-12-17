@@ -39,3 +39,8 @@ Try typing markdown and see it rendered in real-time:
 Try different styling options for all markdown elements with a custom theme:
 
 > [!Sample MarkdownTextBlockCustomThemeSample]
+
+## Theme resources
+The properties of `MarkdownThemes` are dependency properties, so they support bindings and theme resources. The brushes that are not set explicitly default to the theme resources of the control, so they follow the light and dark themes of the app. The control renders its content again when any of the properties changes, or when its theme changes:
+
+> [!Sample MarkdownTextBlockThemeResourceSample]

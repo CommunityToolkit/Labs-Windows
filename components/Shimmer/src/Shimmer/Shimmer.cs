@@ -19,6 +19,8 @@ using Windows.UI.Xaml.Hosting;
 using Windows.UI.Xaml.Shapes;
 #endif
 
+using WinRT;
+
 namespace CommunityToolkit.WinUI.Controls;
 
 /// <summary>
@@ -52,6 +54,7 @@ public partial class Shimmer : Control
         Unloaded += OnUnloaded;
     }
 
+    [DynamicWindowsRuntimeCast(typeof(Border))]
     protected override void OnApplyTemplate()
     {
         base.OnApplyTemplate();

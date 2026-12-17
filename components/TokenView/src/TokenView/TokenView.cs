@@ -2,9 +2,8 @@
 // The .NET Foundation licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for more information.
 
-#if NET8_0_OR_GREATER
 using System.Diagnostics.CodeAnalysis;
-#endif
+using WinRT;
 
 namespace CommunityToolkit.WinUI.Controls;
 
@@ -30,9 +29,7 @@ public partial class TokenView : ListViewBase
     /// <summary>
     /// Creates a new instance of the <see cref="TokenView"/> class.
     /// </summary>
-#if NET8_0_OR_GREATER
     [UnconditionalSuppressMessage("Trimming", "IL2026", Justification = "The 'ItemsSource' change handler accesses the 'Remove' method of the collection in a trim-unsafe (we should revisit this later).")]
-#endif
     public TokenView()
     {
         this.DefaultStyleKey = typeof(TokenView);
@@ -49,6 +46,7 @@ public partial class TokenView : ListViewBase
         return item is TokenItem;
     }
 
+    [DynamicWindowsRuntimeCast(typeof(ScrollViewer))]
     protected override void OnApplyTemplate()
     {
         base.OnApplyTemplate();
@@ -130,7 +128,10 @@ public partial class TokenView : ListViewBase
         }
         else
         {
+            // Obsolete on WinUI 3/Uno, but required as a fallback where XamlRoot is unavailable (e.g. UWP).
+#pragma warning disable CS0618
             return FocusManager.GetFocusedElement() as TokenItem;
+#pragma warning restore CS0618
         }
     }
 

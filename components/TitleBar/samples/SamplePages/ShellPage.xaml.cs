@@ -2,6 +2,8 @@
 // The .NET Foundation licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for more information.
 
+using WinRT;
+
 namespace TitleBarExperiment.Samples;
 /// <summary>
 /// An empty page that can be used on its own or navigated to within a Frame.
@@ -34,6 +36,7 @@ public sealed partial class ShellPage : Page
         NavView.IsPaneOpen = !NavView.IsPaneOpen;
     }
 
+    [DynamicWindowsRuntimeCast(typeof(MUXC.NavigationViewItem))]
     private void NavView_SelectionChanged(MUXC.NavigationView sender, MUXC.NavigationViewSelectionChangedEventArgs args)
     {
         switch ((string)((MUXC.NavigationViewItem)NavView.SelectedItem).Tag)

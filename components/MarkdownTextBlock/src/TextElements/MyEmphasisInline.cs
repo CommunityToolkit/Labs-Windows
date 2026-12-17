@@ -4,6 +4,8 @@
 
 using Markdig.Syntax.Inlines;
 using Windows.UI.Text;
+using WinRT;
+
 #if !WINAPPSDK
 using FontWeight = Windows.UI.Text.FontWeight;
 using FontWeights = Windows.UI.Text.FontWeights;
@@ -34,6 +36,7 @@ internal class MyEmphasisInline : IAddChild
         _markdownObject = emphasisInline;
     }
 
+    [DynamicWindowsRuntimeCast(typeof(Run))]
     public void AddChild(IAddChild child)
     {
         try

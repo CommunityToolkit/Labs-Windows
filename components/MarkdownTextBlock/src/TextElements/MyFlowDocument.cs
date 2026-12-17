@@ -4,6 +4,8 @@
 
 using HtmlAgilityPack;
 using Markdig.Syntax;
+using WinRT;
+
 #if !WINAPPSDK
 using Block = Windows.UI.Xaml.Documents.Block;
 using Inline = Windows.UI.Xaml.Documents.Inline;
@@ -46,6 +48,8 @@ public class MyFlowDocument : IAddChild
         _htmlNode = node;
     }
 
+    [DynamicWindowsRuntimeCast(typeof(Block))]
+    [DynamicWindowsRuntimeCast(typeof(Inline))]
     public void AddChild(IAddChild child)
     {
         TextElement element = child.TextElement;

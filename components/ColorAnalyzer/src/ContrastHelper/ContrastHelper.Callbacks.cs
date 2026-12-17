@@ -6,6 +6,8 @@
 using Windows.UI;
 #endif
 
+using WinRT;
+
 namespace CommunityToolkit.WinUI.Helpers;
 
 public partial class ContrastHelper
@@ -45,6 +47,7 @@ public partial class ContrastHelper
     /// <param name="obj">The <see cref="DependencyObject"/> the <see cref="OpponentProperty"/> is attached to.</param>
     /// <param name="sender">The <see cref="DependencyObject"/> the <paramref name="prop"/> belongs to.</param>
     /// <param name="prop">The property that updated.</param>
+    [DynamicWindowsRuntimeCast(typeof(SolidColorBrush))]
     private static void OnOriginalChangedFromSource(DependencyObject obj, DependencyObject sender, DependencyProperty prop)
     {
         // The contrast helper is updating the color
@@ -76,7 +79,8 @@ public partial class ContrastHelper
         // Apply contrast correction
         ApplyContrastCheck(obj);
     }
-    
+
+    [DynamicWindowsRuntimeCast(typeof(SolidColorBrush))]
     private static void SubscribeToUpdates(DependencyObject d)
     {
         // Get the original color from the brush and the property to monitor.

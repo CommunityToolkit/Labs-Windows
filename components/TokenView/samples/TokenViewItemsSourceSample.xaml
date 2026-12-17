@@ -29,7 +29,7 @@
                    VerticalAlignment="Center">
             <Run Text="Selected:" />
             <Run FontWeight="SemiBold"
-                 Text="{Binding SelectedItem.Name, ElementName=TokenView, FallbackValue='None'}" />
+                 Text="{x:Bind ((local:MyDataModel)TokenView.SelectedItem).Name, Mode=OneWay, FallbackValue='None'}" />
         </TextBlock>
     </StackPanel>
 </Page>

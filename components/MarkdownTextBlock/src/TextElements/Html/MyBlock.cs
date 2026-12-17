@@ -4,6 +4,7 @@
 
 using HtmlAgilityPack;
 using Windows.UI.Text;
+using WinRT;
 
 namespace CommunityToolkit.WinUI.Controls.TextElements.Html;
 
@@ -35,6 +36,8 @@ internal class MyBlock : IAddChild
         StyleBlock();
     }
 
+    [DynamicWindowsRuntimeCast(typeof(Block))]
+    [DynamicWindowsRuntimeCast(typeof(Inline))]
     public void AddChild(IAddChild child)
     {
         if (child.TextElement is Block blockChild)

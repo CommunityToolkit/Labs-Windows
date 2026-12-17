@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for more information.
 
 using Windows.System;
+using WinRT;
 
 namespace CommunityToolkit.WinUI.Controls;
 
@@ -37,6 +38,7 @@ public partial class RibbonCollapsibleGroup : RibbonGroup
     /// </summary>
     public IconSource IconSource
     {
+        [DynamicWindowsRuntimeCast(typeof(IconSource))]
         get => (IconSource)GetValue(IconSourceProperty);
         set => SetValue(IconSourceProperty, value);
     }
@@ -55,6 +57,7 @@ public partial class RibbonCollapsibleGroup : RibbonGroup
     /// </summary>
     public Visibility State
     {
+        [DynamicWindowsRuntimeCast(typeof(Visibility))]
         get => (Visibility)GetValue(StateProperty);
         set => SetValue(StateProperty, value);
     }
@@ -208,6 +211,7 @@ public partial class RibbonCollapsibleGroup : RibbonGroup
         AutoCollapseFlyout(e.Handled, e.OriginalSource);
     }
 
+    [DynamicWindowsRuntimeCast(typeof(UIElement))]
     private void AutoCollapseFlyout(bool eventHasBeenHandled, object originalSource)
     {
         // We only consider events which have been processed since it usually means
@@ -219,6 +223,13 @@ public partial class RibbonCollapsibleGroup : RibbonGroup
         }
     }
 
+    [DynamicWindowsRuntimeCast(typeof(DropDownButton))]
+    [DynamicWindowsRuntimeCast(typeof(ComboBox))]
+    [DynamicWindowsRuntimeCast(typeof(ComboBoxItem))]
+    [DynamicWindowsRuntimeCast(typeof(Button))]
+    [DynamicWindowsRuntimeCast(typeof(FrameworkElement))]
+    [DynamicWindowsRuntimeCast(typeof(UIElement))]
+    [DynamicWindowsRuntimeCast(typeof(MUXC.DropDownButton))]
     private bool DoesRoutedEventOriginateFromAFlyoutHost(UIElement? source)
     {
         if (_collapsedContentContainer is null)

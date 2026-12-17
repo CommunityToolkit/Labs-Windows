@@ -13,6 +13,7 @@ using System.Threading;
 using System.Collections.Concurrent;
 using System.Diagnostics.CodeAnalysis;
 using CommunityToolkit.AppServices.Helpers;
+using WinRT;
 
 #pragma warning disable CA2213, CA1063, CsWinRT1028
 
@@ -429,6 +430,7 @@ public abstract class AppServiceComponent : IDisposable
     /// </summary>
     /// <param name="sender">The <see cref="AppServiceConnection"/> instance for the request.</param>
     /// <param name="args">The request arguments.</param>
+    [DynamicWindowsRuntimeCast(typeof(ValueSet))]
     private async void Connection_RequestReceived(AppServiceConnection sender, AppServiceRequestReceivedEventArgs args)
     {
         // Check if this is a cancellation request for a pending operation, and not an actual request.
@@ -640,6 +642,7 @@ public abstract class AppServiceComponent : IDisposable
         /// <param name="parameterName">The parameter name.</param>
         /// <exception cref="InvalidOperationException">Thrown if there is no parameter with the specified name.</exception>
         /// <exception cref="Exception">Thrown if the deserialization failed.</exception>
+        [DynamicWindowsRuntimeCast(typeof(ValueSet))]
         public void GetParameter<TSerializer, TParameter>(TSerializer serializer, out TParameter? parameter, [CallerArgumentExpression(nameof(parameter))] string? parameterName = null)
             where TSerializer: IValueSetSerializer<TParameter>
         {

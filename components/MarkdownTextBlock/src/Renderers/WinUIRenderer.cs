@@ -16,7 +16,7 @@ public class WinUIRenderer : RendererBase
 {
     private readonly Stack<IAddChild> _stack = new Stack<IAddChild>();
     private char[] _buffer;
-    private MarkdownConfig _config = MarkdownConfig.Default;
+    private MarkdownConfig _config;
     private readonly Stack<string> _listBullets = new();
 
     public MyFlowDocument FlowDocument { get; private set; }
@@ -30,7 +30,7 @@ public class WinUIRenderer : RendererBase
     public WinUIRenderer(MyFlowDocument document, MarkdownConfig config, MarkdownTextBlock markdownTextBlock)
     {
         _buffer = new char[1024];
-        Config = config;
+        _config = config;
         MarkdownTextBlock = markdownTextBlock;
         FlowDocument = document;
         // set style

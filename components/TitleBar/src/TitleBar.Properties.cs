@@ -2,6 +2,8 @@
 // The .NET Foundation licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for more information.
 
+using WinRT;
+
 namespace CommunityToolkit.WinUI.Controls;
 
 public partial class TitleBar : Control
@@ -79,6 +81,7 @@ public partial class TitleBar : Control
     /// </summary>
     public IconElement Icon
     {
+        [DynamicWindowsRuntimeCast(typeof(IconElement))]
         get => (IconElement)GetValue(IconProperty);
         set => SetValue(IconProperty, value);
     }
@@ -170,6 +173,7 @@ public partial class TitleBar : Control
     /// </summary>
     public Window Window
     {
+        [DynamicWindowsRuntimeCast(typeof(Window))]
         get => (Window)GetValue(WindowProperty);
         set => SetValue(WindowProperty, value);
     }

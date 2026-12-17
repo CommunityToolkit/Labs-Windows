@@ -8,14 +8,8 @@ using System.Collections.Concurrent;
 using System.Net.Http;
 using Windows.Storage.Streams;
 using Windows.Storage;
-
-#if !WINAPPSDK
-using DQ = Windows.System.DispatcherQueue;
-using Windows.System;
-#else
 using DQ = Microsoft.UI.Dispatching.DispatcherQueue;
 using Microsoft.UI.Dispatching;
-#endif
 
 namespace CommunityToolkit.WinUI.Rive;
 

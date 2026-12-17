@@ -5,12 +5,16 @@
 using Markdig.Syntax.Inlines;
 using HtmlAgilityPack;
 using System.Globalization;
+using Windows.Storage;
 using Windows.Storage.Streams;
 
 namespace CommunityToolkit.WinUI.Controls.TextElements;
 
 internal class MyImage : IAddChild
 {
+    // Shared by all images and created lazily, as a new client for every request is an anti-pattern (it exhausts sockets)
+    private static readonly Lazy<HttpClient> SharedHttpClient = new(() => new HttpClient());
+
     private InlineUIContainer _container = new InlineUIContainer();
     private LinkInline? _linkInline;
     private Image _image = new Image();
@@ -48,16 +52,14 @@ internal class MyImage : IAddChild
     }
 
 #pragma warning disable CS8618 // Non-nullable field must contain a non-null value when exiting constructor. Consider declaring as nullable.
-    public MyImage(HtmlNode htmlNode, MarkdownConfig? config)
+    public MyImage(HtmlNode htmlNode, MarkdownConfig config)
 #pragma warning restore CS8618 // Non-nullable field must contain a non-null value when exiting constructor. Consider declaring as nullable.
     {
-#pragma warning disable CS8601 // Possible null reference assignment.
-        Uri.TryCreate(htmlNode.GetAttribute("src", "#"), UriKind.RelativeOrAbsolute, out _uri);
-#pragma warning restore CS8601 // Possible null reference assignment.
+        _uri = GetImageUri(htmlNode.GetAttribute("src", "#"), config.BaseUrl);
         _htmlNode = htmlNode;
-        _imageProvider = config?.ImageProvider;
-        _svgRenderer = config?.SVGRenderer == null ? new DefaultSVGRenderer() : config.SVGRenderer;
-        _themes = config?.Themes ?? MarkdownThemes.Default;
+        _imageProvider = config.ImageProvider;
+        _svgRenderer = config.SVGRenderer ?? new DefaultSVGRenderer();
+        _themes = config.Themes;
         Init();
         int.TryParse(
             htmlNode.GetAttribute("width", "0"),
@@ -78,6 +80,22 @@ internal class MyImage : IAddChild
         if (height > 0)
         {
             _precedentHeight = height;
+        }
+    }
+
+    /// <summary>
+    /// Resolves the URI of an image, falling back to an invalid URI if the source can't be parsed.
+    /// </summary>
+    private static Uri GetImageUri(string? url, string? baseUrl)
+    {
+        try
+        {
+            return Extensions.GetUri(url, baseUrl);
+        }
+        catch (Exception e) when (e is ArgumentException or UriFormatException)
+        {
+            // An invalid src (like an empty one) must not break the rendering of the document: the image just fails to load
+            return new Uri("about:blank");
         }
     }
 
@@ -120,22 +138,18 @@ internal class MyImage : IAddChild
             }
             else
             {
-                HttpClient client = new HttpClient();
+                (string contentType, IRandomAccessStream stream) = await OpenImageStreamAsync();
 
-                // Download data from URL
-                HttpResponseMessage response = await client.GetAsync(_uri);
-
-
-                // Get the Content-Type header
-#pragma warning disable CS8600 // Converting null literal or possible null value to non-nullable type.
-#pragma warning disable CS8602 // Dereference of a possibly null reference.
-                string contentType = response.Content.Headers.ContentType.MediaType;
-#pragma warning restore CS8602 // Dereference of a possibly null reference.
-#pragma warning restore CS8600 // Converting null literal or possible null value to non-nullable type.
+                using IRandomAccessStream imageStream = stream;
 
                 if (contentType == "image/svg+xml")
                 {
-                    var svgString = await response.Content.ReadAsStringAsync();
+                    string svgString;
+                    using (StreamReader reader = new(imageStream.AsStreamForRead(), System.Text.Encoding.UTF8, detectEncodingFromByteOrderMarks: true))
+                    {
+                        svgString = await reader.ReadToEndAsync();
+                    }
+
                     var resImage = await _svgRenderer.SvgToImage(svgString);
                     if (resImage != null)
                     {
@@ -145,18 +159,9 @@ internal class MyImage : IAddChild
                 }
                 else
                 {
-                    byte[] data = await response.Content.ReadAsByteArrayAsync();
                     // Create a BitmapImage for other supported formats
                     BitmapImage bitmap = new BitmapImage();
-                    using (InMemoryRandomAccessStream stream = new InMemoryRandomAccessStream())
-                    {
-                        // Write the data to the stream
-                        await stream.WriteAsync(data.AsBuffer());
-                        stream.Seek(0);
-
-                        // Set the source of the BitmapImage
-                        await bitmap.SetSourceAsync(stream);
-                    }
+                    await bitmap.SetSourceAsync(imageStream);
                     _image.Source = bitmap;
                     // Don't set fixed Width/Height - let layout system handle it
                     // Store natural dimensions for MaxWidth/MaxHeight constraints
@@ -205,6 +210,50 @@ internal class MyImage : IAddChild
             _image.Stretch = _themes.ImageStretch;
         }
         catch (Exception) { }
+    }
+
+    /// <summary>
+    /// Opens the image as a seekable stream that the caller has to dispose (remote images are copied once into memory).
+    /// </summary>
+    private async Task<(string ContentType, IRandomAccessStream Stream)> OpenImageStreamAsync()
+    {
+        if (_uri.Scheme is "http" or "https")
+        {
+            using HttpResponseMessage response = await SharedHttpClient.Value.GetAsync(_uri, HttpCompletionOption.ResponseHeadersRead);
+
+            string contentType = response.Content.Headers.ContentType?.MediaType ?? string.Empty;
+
+            InMemoryRandomAccessStream memoryStream = new();
+
+            try
+            {
+                // The wrapper is not disposed, as that would also dispose the memory stream
+                Stream writer = memoryStream.AsStreamForWrite();
+
+                await response.Content.CopyToAsync(writer);
+                await writer.FlushAsync();
+
+                memoryStream.Seek(0);
+            }
+            catch
+            {
+                memoryStream.Dispose();
+
+                throw;
+            }
+
+            return (contentType, memoryStream);
+        }
+
+        // Only the files of the app can be loaded. Other URIs (like file paths or UNC shares) could come from untrusted markdown.
+        if (_uri.Scheme is not ("ms-appx" or "ms-appdata"))
+        {
+            throw new NotSupportedException($"The scheme '{_uri.Scheme}' is not supported for images.");
+        }
+
+        StorageFile file = await StorageFile.GetFileFromApplicationUriAsync(_uri);
+
+        return (file.FileType.Equals(".svg", StringComparison.OrdinalIgnoreCase) ? "image/svg+xml" : file.ContentType, await file.OpenReadAsync());
     }
 
     public void AddChild(IAddChild child) {}

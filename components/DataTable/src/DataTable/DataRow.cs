@@ -2,6 +2,7 @@
 // The .NET Foundation licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for more information.
 
+using WinRT;
 using TreeView = Microsoft.UI.Xaml.Controls.TreeView;
 
 namespace CommunityToolkit.WinUI.Controls;
@@ -35,6 +36,8 @@ public partial class DataRow : Panel
         _parentPanel = null;
     }
 
+    [DynamicWindowsRuntimeCast(typeof(Grid))]
+    [DynamicWindowsRuntimeCast(typeof(Panel))]
     private Panel? InitializeParentHeaderConnection()
     {
         // TODO: Think about this expression instead...
@@ -77,6 +80,7 @@ public partial class DataRow : Panel
     }
 
     /// <inheritdoc/>
+    [DynamicWindowsRuntimeCast(typeof(Grid))]
     protected override Size MeasureOverride(Size availableSize)
     {
         // We should probably only have to do this once ever?
@@ -176,6 +180,7 @@ public partial class DataRow : Panel
     }
 
     /// <inheritdoc/>
+    [DynamicWindowsRuntimeCast(typeof(Grid))]
     protected override Size ArrangeOverride(Size finalSize)
     {
         int column = 0;

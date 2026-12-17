@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for more information.
 
 using Markdig.Extensions.Tables;
+using WinRT;
 
 namespace CommunityToolkit.WinUI.Controls.TextElements;
 
@@ -29,6 +30,7 @@ internal class MyTableRow : IAddChild
         _paragraph.Inlines.Add(inlineUIContainer);
     }
 
+    [DynamicWindowsRuntimeCast(typeof(Paragraph))]
     public void AddChild(IAddChild child)
     {
         if (child is MyTableCell cellChild)

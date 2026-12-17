@@ -1,8 +1,8 @@
 ---
 title: DependencyPropertyGenerator
 author: Sergio0694
-description: Generate dependency properties for WinUI 3 and UWP controls with partial properties, configurable defaults, callbacks, and optional local caching.
-keywords: DependencyPropertyGenerator, GeneratedDependencyProperty, DependencyProperty, SourceGenerator, WinUI, UWP, XAML
+description: Generate dependency properties for WinUI 3, UWP, and Uno Platform controls with partial properties, configurable defaults, callbacks, and optional local caching.
+keywords: DependencyPropertyGenerator, GeneratedDependencyProperty, DependencyProperty, SourceGenerator, WinUI, UWP, Uno, XAML
 dev_langs:
   - csharp
 category: Helpers
@@ -30,8 +30,9 @@ Install the package that matches your application's XAML framework from the [Com
 | --- | --- | --- |
 | WinUI 3 / Windows App SDK | `CommunityToolkit.Labs.WinUI.DependencyPropertyGenerator` | `Microsoft.UI.Xaml` |
 | UWP | `CommunityToolkit.Labs.Uwp.DependencyPropertyGenerator` | `Windows.UI.Xaml` |
+| Uno Platform 5.x, 6.x, or 7.x (WinUI API / Uno.WinUI) | `CommunityToolkit.Labs.Uno.DependencyPropertyGenerator` (see target frameworks below) | `Microsoft.UI.Xaml` |
 
-Both packages expose the attribute in the `CommunityToolkit.WinUI` namespace. Install the package in the project that declares the generated properties, not just in an application that references that project.
+All packages expose the attribute in the `CommunityToolkit.WinUI` namespace. Install the package in the project that declares the generated properties, not just in an application that references that project.
 
 Use a compiler with Roslyn 4.12 or later, such as the .NET 9 SDK and Visual Studio 2022 version 17.12 or later. Partial properties require C# 13 or later. The compiler requirement does not mean your application must target .NET 9: the generator also supports the UWP and .NET target frameworks provided by the package.
 
@@ -48,7 +49,7 @@ The examples on this page use WinUI 3. For UWP, replace `Microsoft.UI.Xaml` and 
 
 ## Declaring a dependency property
 
-The containing class must be `partial` and derive from `DependencyObject`, directly or through a type such as `Control`, `UserControl`, or `Page`. Declare an instance partial property with `get;` and `set;` accessors and let the generator provide its implementation:
+The containing class must be `partial` and derive from `DependencyObject`, directly or through a type such as `Control`, `UserControl`, or `Page`. Uno versions that expose `DependencyObject` as an interface are also supported, including implementations inherited through base classes or intermediate interfaces. Declare an instance partial property with `get;` and `set;` accessors and let the generator provide its implementation:
 
 ```csharp
 using CommunityToolkit.WinUI;
@@ -404,7 +405,7 @@ Only instance partial property definitions with a getter and a non-init setter a
 
 ### XAML namespace selection
 
-The package selects UWP XAML automatically for UAP targets and projects with `UseUwp` enabled; otherwise it selects WinUI 3 XAML. If a custom build setup needs an explicit selection, set `DependencyPropertyGeneratorUseWindowsUIXaml`:
+The UWP package selects UWP XAML automatically. UAP targets and projects with `UseUwp` enabled also select UWP XAML; otherwise the default is WinUI 3 XAML. If a custom build setup needs an explicit selection, set `DependencyPropertyGeneratorUseWindowsUIXaml`:
 
 | Value | Generated XAML types |
 | --- | --- |
@@ -425,11 +426,11 @@ This setting controls generation and analysis; it does not add references to ano
 
 Library authors can use the generator without taking a runtime dependency on the package's attribute assembly. Exclude the runtime library from the package reference and enable generation of internal helper types in the consuming project.
 
-Update your existing package reference as follows, replacing `PACKAGE_VERSION` with the version you have selected. Use the UWP package name instead for a UWP project:
+Update your existing package reference as follows, replacing `PACKAGE_VERSION` with the version you have selected. Use the UWP package name instead for a UWP project, and the Uno package name for an Uno project:
 
 ```xml
 <ItemGroup>
-  <PackageReference Include="CommunityToolkit.Labs.WinUI.DependencyPropertyGenerator" Version="PACKAGE_VERSION" PrivateAssets="all" ExcludeAssets="lib" />
+  <PackageReference Include="CommunityToolkit.Labs.WinUI.DependencyPropertyGenerator" Version="PACKAGE_VERSION" PrivateAssets="all" ExcludeAssets="compile;runtime" />
 </ItemGroup>
 
 <PropertyGroup>
@@ -441,6 +442,34 @@ Update your existing package reference as follows, replacing `PACKAGE_VERSION` w
 `EnableGeneratedDependencyPropertyAttributeEmbeddedMode` emits the internal `GeneratedDependencyPropertyAttribute` type. `EnableGeneratedDependencyPropertyEmbeddedMode` emits the internal `GeneratedDependencyProperty` helper for the `UnsetValue` placeholder; it is only needed if you use that helper. Both options are disabled by default.
 
 Do not combine embedded types with a reference to the package's runtime attribute assembly. Embedded mode removes that Toolkit assembly dependency, not the dependency on your application's XAML framework.
+
+### Uno Platform
+
+The Uno package includes attribute assemblies for Android, iOS, and Mac Catalyst (the WinUI package only has the Windows App SDK target). Mobile TFMs and platform versions follow the Toolkit's shared `MultiTarget` configuration; check the package's supported frameworks for the exact TFMs in a particular release. These mobile targets use Uno dependencies rather than Windows App SDK. Reference the package normally on compatible mobile targets; embedded mode is not required. The UWP and WinUI packages only include Windows targets.
+
+Uno Platform projects must use the WinUI API (`Microsoft.UI.Xaml`) and the Uno package.
+
+For an Uno project, use this package reference. The example uses the minimum supported C# version; keep a newer language version if your project already uses one.
+
+```xml
+<ItemGroup>
+  <PackageReference Include="CommunityToolkit.Labs.Uno.DependencyPropertyGenerator"
+                    Version="PACKAGE_VERSION" />
+</ItemGroup>
+
+<PropertyGroup>
+  <LangVersion>13.0</LangVersion>
+  <DependencyPropertyGeneratorUseWindowsUIXaml>false</DependencyPropertyGeneratorUseWindowsUIXaml>
+</PropertyGroup>
+```
+
+Other Uno targets, such as desktop and WebAssembly, do not yet have attribute assemblies in these packages. Use the embedded-mode setup above on those targets: set `PrivateAssets="all"` and `ExcludeAssets="compile;runtime"` on the appropriate package reference and enable `EnableGeneratedDependencyPropertyAttributeEmbeddedMode`. Enable `EnableGeneratedDependencyPropertyEmbeddedMode` too if you use `GeneratedDependencyProperty.UnsetValue`. That setup can also be applied to every TFM listed in a consuming project's `<TargetFrameworks>` property; this is independent of the Toolkit repository's `MultiTarget` build system. Keep the package's analyzer and build assets enabled, and do not combine embedded types with a reference to the attribute assembly.
+
+The WinUI API namespace (`Microsoft.UI.Xaml`) is the same regardless of whether its types are declared in an assembly named `Uno.UI` or `Uno.WinUI`; assembly names do not necessarily match the NuGet package name. The generator resolves the referenced framework symbols; no Uno version detection, assembly-file naming convention, or application-specific polyfill is required.
+
+The same declarations work with Uno 5.x and 6.x's interface-based `DependencyObject` and Uno 7.x's class-based layout. Uno's own generator supplies the framework implementation when a class directly implements the interface. If another imported namespace also provides a `GeneratedDependencyPropertyAttribute`, qualify the Toolkit attribute as `[CommunityToolkit.WinUI.GeneratedDependencyProperty]`.
+
+### Preserving embedded attributes
 
 The embedded attribute's applications are omitted from compiled metadata by default. If you specifically need to preserve them, define `GENERATED_DEPENDENCY_PROPERTY_PRIVATE_ASSETS_ALL_PRESERVE_ATTRIBUTES`:
 
