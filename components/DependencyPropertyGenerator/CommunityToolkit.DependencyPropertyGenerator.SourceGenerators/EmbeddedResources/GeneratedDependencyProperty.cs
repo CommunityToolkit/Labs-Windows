@@ -19,10 +19,10 @@ namespace CommunityToolkit.WinUI
     /// <summary>
     /// Provides constant values that can be used as default values for <see cref="GeneratedDependencyPropertyAttribute"/>.
     /// </summary>
-    [global::Microsoft.CodeAnalysis.Embedded]
     [global::System.CodeDom.Compiler.GeneratedCode("<GENERATOR_NAME>", "<ASSEMBLY_VERSION>")]
     [global::System.Diagnostics.DebuggerNonUserCode]
     [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
+    [global::Microsoft.CodeAnalysis.Embedded]
     internal sealed class GeneratedDependencyProperty
     {
         /// <summary><inheritdoc cref="DependencyProperty.UnsetValue"/></summary>
