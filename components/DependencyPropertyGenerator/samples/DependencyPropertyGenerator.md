@@ -439,7 +439,7 @@ Update your existing package reference as follows, replacing `PACKAGE_VERSION` w
 </PropertyGroup>
 ```
 
-`EnableGeneratedDependencyPropertyAttributeEmbeddedMode` emits the internal `GeneratedDependencyPropertyAttribute` type. `EnableGeneratedDependencyPropertyEmbeddedMode` emits the internal `GeneratedDependencyProperty` helper for the `UnsetValue` placeholder; it is only needed if you use that helper. Both options are disabled by default.
+`EnableGeneratedDependencyPropertyAttributeEmbeddedMode` emits the internal `GeneratedDependencyPropertyAttribute` type. `EnableGeneratedDependencyPropertyEmbeddedMode` emits the internal `GeneratedDependencyProperty` helper for the `UnsetValue` placeholder; it is only needed if you use that helper. Both options are disabled by default. The emitted types are annotated with the compiler's `[Embedded]` attribute (`Microsoft.CodeAnalysis.EmbeddedAttribute`), so they are not visible to other assemblies even when a project exposes its internals. The `EmbeddedAttribute` type itself is emitted too whenever either option is enabled.
 
 Do not combine embedded types with a reference to the package's runtime attribute assembly. Embedded mode removes that Toolkit assembly dependency, not the dependency on your application's XAML framework.
 

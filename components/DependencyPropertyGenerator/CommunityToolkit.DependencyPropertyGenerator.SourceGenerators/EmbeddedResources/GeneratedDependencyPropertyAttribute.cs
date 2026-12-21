@@ -40,6 +40,7 @@ namespace CommunityToolkit.WinUI
     /// Enabling <see cref="IsLocalCacheEnabled"/> requires C# 14 (or greater).
     /// </para>
     /// </remarks>
+    [global::Microsoft.CodeAnalysis.Embedded]
     [global::System.AttributeUsage(global::System.AttributeTargets.Property, AllowMultiple = false, Inherited = false)]
     [global::System.CodeDom.Compiler.GeneratedCode("<GENERATOR_NAME>", "<ASSEMBLY_VERSION>")]
     [global::System.Diagnostics.DebuggerNonUserCode]

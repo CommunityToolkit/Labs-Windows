@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for more information.
 
 using System;
+using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.IO;
 using System.Linq;
@@ -98,17 +99,23 @@ internal static class XamlFrameworkTest
         return MetadataReference.CreateFromImage(stream.ToArray(), filePath: filePath);
     }
 
-    public static Compilation RunGenerator(string source, MetadataReference frameworkReference, bool useWindowsUIXaml = false)
+    public static Compilation RunGenerator(
+        string source,
+        MetadataReference frameworkReference,
+        bool useWindowsUIXaml = false,
+        string[]? preprocessorSymbols = null,
+        string assemblyName = "App",
+        IEnumerable<MetadataReference>? additionalReferences = null)
     {
-        string[] symbols = useWindowsUIXaml
+        string[] symbols = preprocessorSymbols ?? (useWindowsUIXaml
             ? ["GENERATED_DEPENDENCY_PROPERTY_ATTRIBUTE_EMBEDDED_MODE", "GENERATED_DEPENDENCY_PROPERTY_EMBEDDED_MODE", "GENERATED_DEPENDENCY_PROPERTY_USE_WINDOWS_UI_XAML"]
-            : ["GENERATED_DEPENDENCY_PROPERTY_ATTRIBUTE_EMBEDDED_MODE", "GENERATED_DEPENDENCY_PROPERTY_EMBEDDED_MODE"];
+            : ["GENERATED_DEPENDENCY_PROPERTY_ATTRIBUTE_EMBEDDED_MODE", "GENERATED_DEPENDENCY_PROPERTY_EMBEDDED_MODE"]);
 
         CSharpParseOptions parseOptions = new CSharpParseOptions(LanguageVersion.CSharp13).WithPreprocessorSymbols(symbols);
         CSharpCompilation compilation = CSharpCompilation.Create(
-            "App",
+            assemblyName,
             [CSharpSyntaxTree.ParseText(source, parseOptions)],
-            [.. Net100.References.All, frameworkReference],
+            [.. Net100.References.All, frameworkReference, .. additionalReferences ?? []],
             new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary, nullableContextOptions: NullableContextOptions.Enable));
 
         GeneratorDriver driver = CSharpGeneratorDriver.Create(
