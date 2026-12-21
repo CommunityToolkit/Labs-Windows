@@ -8,8 +8,6 @@
 
 #if GENERATED_DEPENDENCY_PROPERTY_ATTRIBUTE_EMBEDDED_MODE || GENERATED_DEPENDENCY_PROPERTY_EMBEDDED_MODE
 
-// This type is intentionally declared as 'partial' and with no attributes, so that it can safely be merged with any
-// other declaration of the same type that might be emitted by other source generators in the same compilation.
 namespace Microsoft.CodeAnalysis
 {
     /// <summary>
