@@ -92,7 +92,7 @@ public sealed partial class StartTransitionAction : DependencyObject, IAction
         new PropertyMetadata(null));
 
     /// <inheritdoc/>
-    public object Execute(object sender, object parameter)
+    public object? Execute(object? sender, object? parameter)
     {
         if (this.Transition is null)
         {
@@ -113,6 +113,6 @@ public sealed partial class StartTransitionAction : DependencyObject, IAction
         this.Transition.Target = this.Target;
         _ = this.Transition.StartAsync();
 
-        return null!;
+        return null;
     }
 }

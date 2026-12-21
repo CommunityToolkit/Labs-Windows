@@ -39,7 +39,7 @@ public sealed partial class ReverseTransitionAction : DependencyObject, IAction
         new PropertyMetadata(null));
 
     /// <inheritdoc/>
-    public object Execute(object sender, object parameter)
+    public object? Execute(object? sender, object? parameter)
     {
         if (this.Transition is null)
         {
@@ -48,6 +48,6 @@ public sealed partial class ReverseTransitionAction : DependencyObject, IAction
 
         _ = this.Transition.ReverseAsync();
 
-        return null!;
+        return null;
     }
 }
