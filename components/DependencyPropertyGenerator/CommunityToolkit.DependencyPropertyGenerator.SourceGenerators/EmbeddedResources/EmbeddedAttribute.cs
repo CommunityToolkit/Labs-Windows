@@ -13,7 +13,8 @@
 namespace Microsoft.CodeAnalysis
 {
     /// <summary>
-    /// A special attribute recognized by Roslyn, that marks a type as "embedded", meaning it won't ever be visible from other assemblies.
+    /// A special attribute recognized by Roslyn, that marks a type as "embedded",
+    /// meaning it won't ever be visible from other assemblies.
     /// </summary>
     internal sealed partial class EmbeddedAttribute : global::System.Attribute
     {
