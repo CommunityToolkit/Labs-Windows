@@ -4,7 +4,6 @@
                                             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                                             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
                                             xmlns:helpers="using:CommunityToolkit.WinUI.Helpers"
-                                            xmlns:interactivity="using:Microsoft.Xaml.Interactivity"
                                             xmlns:local="using:ColorAnalyzerExperiment.Samples"
                                             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
                                             mc:Ignorable="d">
@@ -38,14 +37,9 @@
               VerticalAlignment="Center">
             <Image x:Name="SampledImage"
                    HorizontalAlignment="Center"
+                   ImageOpened="Image_ImageOpened"
                    Source="{x:Bind SelectedImage, Mode=OneWay}"
-                   Stretch="Uniform">
-                <interactivity:Interaction.Behaviors>
-                    <interactivity:ImageOpenedTriggerBehavior>
-                        <interactivity:InvokeCommandAction Command="{x:Bind UpdatePaletteCommand}" />
-                    </interactivity:ImageOpenedTriggerBehavior>
-                </interactivity:Interaction.Behaviors>
-            </Image>
+                   Stretch="Uniform" />
         </Grid>
 
         <Grid Grid.Column="1"

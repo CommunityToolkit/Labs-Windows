@@ -2,7 +2,6 @@
 // The .NET Foundation licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for more information.
 
-using CommunityToolkit.Mvvm.Input;
 using CommunityToolkit.WinUI.Rive;
 
 namespace RivePlayerExperiment.Samples;
@@ -22,9 +21,7 @@ public sealed partial class RivePlayerCustomSample : Page
 #endif
     }
 
-    [RelayCommand]
-    private void FireFailure() => FailureTrigger.Fire();
+    private void FailureButton_Click(object sender, RoutedEventArgs e) => FailureTrigger.Fire();
 
-    [RelayCommand]
-    private void FireSuccess() => SuccessTrigger.Fire();
+    private void SuccessButton_Click(object sender, RoutedEventArgs e) => SuccessTrigger.Fire();
 }

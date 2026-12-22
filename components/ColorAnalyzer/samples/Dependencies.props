@@ -11,13 +11,11 @@
 <Project>
     <!-- WinUI 2 -->
     <ItemGroup Condition="'$(WinUIMajorVersion)' == '2'">
-      <PackageReference Include="Microsoft.Xaml.Behaviors.Uwp.Managed" Version="3.1.0-preview1"/>
       <PackageReference Include="CommunityToolkit.Uwp.Controls.ColorPicker" Version="8.3.260402-preview2"/>
     </ItemGroup>
   
     <!-- WinUI 3 -->
     <ItemGroup Condition="'$(WinUIMajorVersion)' == '3'">
-      <PackageReference Include="Microsoft.Xaml.Behaviors.WinUI.Managed" Version="3.1.0-preview1"/>
       <PackageReference Include="CommunityToolkit.WinUI.Controls.ColorPicker" Version="8.3.260402-preview2"/>
     </ItemGroup>
 </Project>

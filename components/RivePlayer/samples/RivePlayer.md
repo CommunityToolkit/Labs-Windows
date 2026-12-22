@@ -136,25 +136,17 @@ One example using Rive `TriggerInput` classes is binding it to click events of b
     <rive:TriggerInput x:Name="SuccessTrigger"
                        Target="trigSuccess" />
 </rive:RivePlayer>
-<Button Content="Success">
-    <i:Interaction.Behaviors>
-        <i:ClickTriggerBehavior>
-            <i:InvokeCommandAction Command="{x:Bind FireSuccessCommand}" />
-        </i:ClickTriggerBehavior>
-    </i:Interaction.Behaviors>
-</Button>
+<Button Click="SuccessButton_Click"
+        Content="Success" />
 ```
 
 ```csharp
 // Example.xaml.cs
-using CommunityToolkit.Mvvm.Input;
-
 public sealed partial class Example : Page
 {
     public Example() => this.InitializeComponent();
 
-    [RelayCommand]
-    private void FireSuccess() => SuccessTrigger.Fire();
+    private void SuccessButton_Click(object sender, RoutedEventArgs e) => SuccessTrigger.Fire();
 }
 ```
 
@@ -162,33 +154,7 @@ In the example above, we nest the `rive:TriggerInput` strictly under the `rive:R
 
 To create a reference to the trigger input named `trigSuccess` in the state machine of this Rive file, we set the `Target` property to that input name. Additionally, the `x:Name` property defines the name for the class so that the code-behind can call its `Fire` method.
 
-When the button is clicked, the command calls the `Fire` method on the `SuccessTrigger` input, which fires the `trigSuccess` Rive trigger input, and the state machine responds accordingly.
-
-Additionally in this example, we use the `ClickTriggerBehavior` and `InvokeCommandAction` APIs from the [XAML Behaviors](https://github.com/Microsoft/XamlBehaviors/wiki) package, and the `[RelayCommand]` attribute from the [MVVM Toolkit](https://learn.microsoft.com/dotnet/communitytoolkit/mvvm/generators/relaycommand), which generates the `FireSuccessCommand` property. You can reference these packages as follows:
-
-```xml
-<ItemGroup>
-    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.0" />
-</ItemGroup>
-
-<!-- WinUI 3 / WinAppSdk -->
-<ItemGroup Condition="'$(IsWinAppSdk)' == 'true'">
-    <PackageReference Include="Microsoft.Xaml.Behaviors.WinUI.Managed" Version="3.1.0-preview1" />
-</ItemGroup>
-
-<!-- WinUI 3 / Uno -->
-<ItemGroup Condition="'$(IsUno)' == 'true'">
-    <PackageReference Include="Uno.Microsoft.Xaml.Behaviors.WinUI.Managed" Version="3.1.0-preview1-uno.4" />
-</ItemGroup>
-```
-
-And to include the Behaviors APIs, add the following namespace in your XAML:
-```xml
-<Page
-    ...
-    xmlns:i="using:Microsoft.Xaml.Interactivity"
->
-```
+When the button is clicked, the `Click` handler calls the `Fire` method on the `SuccessTrigger` input, which fires the `trigSuccess` Rive trigger input, and the state machine responds accordingly.
 
 ## Other Notes
 
