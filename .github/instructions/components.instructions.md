@@ -12,7 +12,7 @@ applyTo: "components/**"
 ## Components that pack Roslyn generators
 `AppServices`, `DependencyPropertyGenerator` and `Extensions.DependencyInjection` ship generators (plus code fixers for `DependencyPropertyGenerator`) and a `.targets` file inside the component nupkg.
 - The sibling `*.SourceGenerators`/`*.CodeFixers` projects are referenced from `src` with `ReferenceOutputAssembly="false"` only so they are built and packed, from hard-coded `..\<project>\bin\$(Configuration)\netstandard2.0\<project>.dll` paths: update the pack items when renaming or retargeting one.
-- `DependencyPropertyGenerator` gates on a minimum Roslyn version in three places that must change together: the `Microsoft.CodeAnalysis` reference, the `analyzers\dotnet\roslyn<version>\cs` pack path, and the version check and warning in its `.targets`.
+- `DependencyPropertyGenerator` gates on a minimum Roslyn version in three places that must change together: the `Microsoft.CodeAnalysis` reference, the `analyzers\dotnet\roslyn<version>\cs` pack path, and the version check, analyzer removal and warning in its `.targets`.
 - `DependencyPropertyGenerator` packs its `.targets` as `$(PackageId).targets` (in `build` and `buildTransitive`): NuGet only auto-imports `<PackageId>.targets`, and the targets use `$(MSBuildThisFileName)` (`.Uwp.DependencyPropertyGenerator`) to default to UWP XAML. Don't rename or hard-code it.
 - `DependencyPropertyGenerator`: the generator's `EmbeddedResources/*.cs` are `EmbeddedResource`s (removed from `Compile`) and are linked a second time, with the same `LogicalName`, in the test csproj: add or rename them in both.
 - New diagnostics need a row in that project's `AnalyzerReleases.Unshipped.md` (all three track releases).
