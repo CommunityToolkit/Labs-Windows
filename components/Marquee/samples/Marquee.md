@@ -69,8 +69,8 @@ It is possible to use non-text content in the Marquee control. However templatin
 
 > [!Sample MarqueeSample]
 
-# Level Up with Behaviors
+# Reacting to Events
 
-Use behaviors to triggers the Marquee on events
+Handle events to control the Marquee
 
-> [!Sample MarqueeBehaviorSample]
+> [!Sample MarqueeEventsSample]

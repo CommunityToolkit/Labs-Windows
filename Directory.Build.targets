@@ -10,6 +10,15 @@
     <PackageTags Condition="'$(PackageTags)' == ''">$(CommonTags)</PackageTags>
   </PropertyGroup>
 
+  <!--
+    The Uno heads reference XAML Behaviors 3.1 through its new Uno package, but the Toolkit packages used by some components still depend on the old
+    one. Both ship 'Microsoft.Xaml.Interactivity.dll' with the same assembly and file versions, so the SDK would pick the deployed one arbitrarily.
+    The assets of the old package are excluded from the heads instead. Remove this once those Toolkit packages are built on XAML Behaviors 3.1.
+  -->
+  <ItemGroup Condition="'$(IsUno)' == 'true' AND '$(IsDeployableHead)' == 'true'">
+    <PackageReference Include="Uno.Microsoft.Xaml.Behaviors.Interactivity.WinUI" Version="4.0.1" ExcludeAssets="all" />
+  </ItemGroup>
+
   <!-- TODO: Include these in the shared space -->
   <!--<ItemGroup Condition="$(IsPackable)">
     <None Include="$(RepositoryDirectory)nuget.png" Pack="true" PackagePath="\Icon.png" />

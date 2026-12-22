@@ -133,48 +133,28 @@ One example using Rive `TriggerInput` classes is binding it to click events of b
 <rive:RivePlayer Width="600"
                  Height="600"
                  Source="https://public.rive.app/community/runtime-files/2244-4463-animated-login-screen.riv">
-    <rive:TriggerInput Target="trigSuccess"
-                       x:Name="SuccessTriggerInput" />
+    <rive:TriggerInput x:Name="SuccessTrigger"
+                       Target="trigSuccess" />
 </rive:RivePlayer>
-<Button Content="Success">
-    <i:Interaction.Behaviors>
-        <ic:EventTriggerBehavior EventName="Click">
-            <ic:CallMethodAction MethodName="Fire"
-                                 TargetObject="{x:Bind SuccessTrigger}" />
-        </ic:EventTriggerBehavior>
-    </i:Interaction.Behaviors>
-</Button>
+<Button Click="SuccessButton_Click"
+        Content="Success" />
+```
+
+```csharp
+// Example.xaml.cs
+public sealed partial class Example : Page
+{
+    public Example() => this.InitializeComponent();
+
+    private void SuccessButton_Click(object sender, RoutedEventArgs e) => SuccessTrigger.Fire();
+}
 ```
 
 In the example above, we nest the `rive:TriggerInput` strictly under the `rive:RivePlayer` markup.
 
-To create a reference to the trigger input named `trigSuccess` in the state machine of this Rive file, we set the `Target` property to that input name. Additionally, the `x:Name` property defines the name for the class so that the button knows what to bind the click event to to "fire" the trigger.
+To create a reference to the trigger input named `trigSuccess` in the state machine of this Rive file, we set the `Target` property to that input name. Additionally, the `x:Name` property defines the name for the class so that the code-behind can call its `Fire` method.
 
-When the button is clicked, it will call into the `SuccessTriggerInput` input class and invoke the `Fire`  method on the `trigSuccess` Rive trigger input where the state machine will respond accordingly.
-
-Additionally in this example, we use the [EventTriggerBehavior](https://github.com/Microsoft/XamlBehaviors/wiki/EventTriggerBehavior) and [CallMethodAction](https://github.com/Microsoft/XamlBehaviors/wiki/CallMethodAction) APIs from the [XAML Behaviors](https://github.com/Microsoft/XamlBehaviors/wiki) package. You can reference this package as follows:
-
-```xml
-<!-- WinUI 3 / WinAppSdk -->
-<ItemGroup Condition="'$(IsWinAppSdk)' == 'true'">
-    <PackageReference Include="CommunityToolkit.WinUI.UI.Behaviors" Version="7.1.2"/>
-</ItemGroup>
-
-<!-- WinUI 3 / Uno -->
-<ItemGroup Condition="'$(IsUno)' == 'true'">
-    <PackageReference Include="Uno.CommunityToolkit.WinUI.UI.Behaviors"
-                      Version="7.1.100-dev.15.g12261e2626"/>
-</ItemGroup>
-```
-
-And to include the `Interactions` and `Interactivity` namespace and Behaviors APIs, add the following in your XAML:
-```xml
-<Page
-    ...
-    xmlns:i="using:Microsoft.Xaml.Interactivity"
-    xmlns:ic="using:Microsoft.Xaml.Interactions.Core"
->
-```
+When the button is clicked, the `Click` handler calls the `Fire` method on the `SuccessTrigger` input, which fires the `trigSuccess` Rive trigger input, and the state machine responds accordingly.
 
 ## Other Notes
 

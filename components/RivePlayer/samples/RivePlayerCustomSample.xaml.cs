@@ -20,4 +20,8 @@ public sealed partial class RivePlayerCustomSample : Page
         this.RivePlayer.Source = "https://public.rive.app/community/runtime-files/2244-4463-animated-login-screen.riv";
 #endif
     }
+
+    private void FailureButton_Click(object sender, RoutedEventArgs e) => FailureTrigger.Fire();
+
+    private void SuccessButton_Click(object sender, RoutedEventArgs e) => SuccessTrigger.Fire();
 }

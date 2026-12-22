@@ -14,4 +14,6 @@ public sealed partial class AccentColorSample : ColorPaletteSamplerToolkitSample
     {
         this.InitializeComponent();
     }
+
+    private void Image_ImageOpened(object sender, RoutedEventArgs e) => ColorPaletteSampler.UpdatePalette();
 }

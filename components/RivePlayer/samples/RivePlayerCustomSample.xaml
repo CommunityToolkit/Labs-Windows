@@ -3,7 +3,6 @@
       xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
       xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
       xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-      xmlns:i="using:Microsoft.Xaml.Interactivity"
       xmlns:local="using:RivePlayerExperiment.Samples"
       xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
       xmlns:rive="using:CommunityToolkit.WinUI.Rive"
@@ -47,22 +46,10 @@
                     Value="0" />
             <CheckBox x:Name="IsHandsUp"
                       Content="Hands Up" />
-            <Button Content="Failure">
-                <i:Interaction.Behaviors>
-                    <i:EventTriggerBehavior EventName="Click">
-                        <i:CallMethodAction MethodName="Fire"
-                                            TargetObject="{x:Bind FailureTrigger}" />
-                    </i:EventTriggerBehavior>
-                </i:Interaction.Behaviors>
-            </Button>
-            <Button Content="Success">
-                <i:Interaction.Behaviors>
-                    <i:EventTriggerBehavior EventName="Click">
-                        <i:CallMethodAction MethodName="Fire"
-                                            TargetObject="{x:Bind SuccessTrigger}" />
-                    </i:EventTriggerBehavior>
-                </i:Interaction.Behaviors>
-            </Button>
+            <Button Click="FailureButton_Click"
+                    Content="Failure" />
+            <Button Click="SuccessButton_Click"
+                    Content="Success" />
         </StackPanel>
     </Grid>
 
