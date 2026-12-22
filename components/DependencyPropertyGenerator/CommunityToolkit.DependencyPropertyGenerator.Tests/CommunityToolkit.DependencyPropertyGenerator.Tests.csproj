@@ -24,6 +24,10 @@
   <!-- Embedded resources to validate the post initialization sources -->
   <ItemGroup>
     <EmbeddedResource
+      Include="..\CommunityToolkit.DependencyPropertyGenerator.SourceGenerators\EmbeddedResources\EmbeddedAttribute.cs"
+      Link="EmbeddedResources\EmbeddedAttribute.cs"
+      LogicalName="EmbeddedAttribute.g.cs" />
+    <EmbeddedResource
       Include="..\CommunityToolkit.DependencyPropertyGenerator.SourceGenerators\EmbeddedResources\GeneratedDependencyProperty.cs"
       Link="EmbeddedResources\GeneratedDependencyProperty.cs"
       LogicalName="GeneratedDependencyProperty.g.cs" />

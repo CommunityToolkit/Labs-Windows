@@ -22,6 +22,7 @@ namespace CommunityToolkit.WinUI
     [global::System.CodeDom.Compiler.GeneratedCode("<GENERATOR_NAME>", "<ASSEMBLY_VERSION>")]
     [global::System.Diagnostics.DebuggerNonUserCode]
     [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
+    [global::Microsoft.CodeAnalysis.Embedded]
     internal sealed class GeneratedDependencyProperty
     {
         /// <summary><inheritdoc cref="DependencyProperty.UnsetValue"/></summary>

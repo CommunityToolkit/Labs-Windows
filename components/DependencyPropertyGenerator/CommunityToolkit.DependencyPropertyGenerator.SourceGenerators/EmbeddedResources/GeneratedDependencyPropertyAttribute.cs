@@ -45,6 +45,7 @@ namespace CommunityToolkit.WinUI
     [global::System.Diagnostics.DebuggerNonUserCode]
     [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
     [global::System.Diagnostics.Conditional("GENERATED_DEPENDENCY_PROPERTY_PRIVATE_ASSETS_ALL_PRESERVE_ATTRIBUTES")]
+    [global::Microsoft.CodeAnalysis.Embedded]
     internal sealed class GeneratedDependencyPropertyAttribute : global::System.Attribute
     {
         /// <summary>

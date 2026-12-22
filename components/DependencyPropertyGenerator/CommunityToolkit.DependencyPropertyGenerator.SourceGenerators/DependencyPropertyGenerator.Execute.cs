@@ -58,6 +58,7 @@ partial class DependencyPropertyGenerator
                 context.AddSource(fileName, updatedSourceText);
             }
 
+            GenerateSource("EmbeddedAttribute");
             GenerateSource("GeneratedDependencyProperty");
             GenerateSource("GeneratedDependencyPropertyAttribute");
         }
