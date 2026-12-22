@@ -7,10 +7,9 @@
       xmlns:interactivity="using:Microsoft.Xaml.Interactivity"
       xmlns:local="MarqueeExperiment.Samples"
       xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-      xmlns:win="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
       mc:Ignorable="d">
 
-    <win:StackPanel Padding="16">
+    <StackPanel Padding="16">
         <TextBlock FontWeight="Bold"
                    Text="This Marquee will loop once when hovered." />
         <controls:Marquee x:Name="Loop1Marquee"
@@ -21,11 +20,9 @@
                           RepeatBehavior="1x"
                           Speed="256">
             <interactivity:Interaction.Behaviors>
-                <interactivity:EventTriggerBehavior EventName="PointerEntered"
-                                                    SourceObject="{x:Bind Loop1Marquee}">
-                    <interactivity:CallMethodAction MethodName="StartMarquee"
-                                                    TargetObject="{x:Bind Loop1Marquee}" />
-                </interactivity:EventTriggerBehavior>
+                <interactivity:PointerEnteredTriggerBehavior>
+                    <interactivity:InvokeCommandAction Command="{x:Bind StartLoop1MarqueeCommand}" />
+                </interactivity:PointerEnteredTriggerBehavior>
             </interactivity:Interaction.Behaviors>
         </controls:Marquee>
 
@@ -55,17 +52,13 @@
                 </DataTemplate>
             </controls:Marquee.ContentTemplate>
             <interactivity:Interaction.Behaviors>
-                <interactivity:EventTriggerBehavior EventName="PointerEntered"
-                                                    SourceObject="{x:Bind MarqueeControl}">
-                    <interactivity:CallMethodAction MethodName="PauseMarquee"
-                                                    TargetObject="{x:Bind MarqueeControl}" />
-                </interactivity:EventTriggerBehavior>
-                <interactivity:EventTriggerBehavior EventName="PointerExited"
-                                                    SourceObject="{x:Bind MarqueeControl}">
-                    <interactivity:CallMethodAction MethodName="StartMarquee"
-                                                    TargetObject="{x:Bind MarqueeControl}" />
-                </interactivity:EventTriggerBehavior>
+                <interactivity:PointerEnteredTriggerBehavior>
+                    <interactivity:InvokeCommandAction Command="{x:Bind PauseMarqueeCommand}" />
+                </interactivity:PointerEnteredTriggerBehavior>
+                <interactivity:PointerExitedTriggerBehavior>
+                    <interactivity:InvokeCommandAction Command="{x:Bind StartMarqueeCommand}" />
+                </interactivity:PointerExitedTriggerBehavior>
             </interactivity:Interaction.Behaviors>
         </controls:Marquee>
-    </win:StackPanel>
+    </StackPanel>
 </Page>

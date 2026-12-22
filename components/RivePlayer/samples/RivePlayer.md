@@ -133,46 +133,60 @@ One example using Rive `TriggerInput` classes is binding it to click events of b
 <rive:RivePlayer Width="600"
                  Height="600"
                  Source="https://public.rive.app/community/runtime-files/2244-4463-animated-login-screen.riv">
-    <rive:TriggerInput Target="trigSuccess"
-                       x:Name="SuccessTriggerInput" />
+    <rive:TriggerInput x:Name="SuccessTrigger"
+                       Target="trigSuccess" />
 </rive:RivePlayer>
 <Button Content="Success">
     <i:Interaction.Behaviors>
-        <ic:EventTriggerBehavior EventName="Click">
-            <ic:CallMethodAction MethodName="Fire"
-                                 TargetObject="{x:Bind SuccessTrigger}" />
-        </ic:EventTriggerBehavior>
+        <i:ClickTriggerBehavior>
+            <i:InvokeCommandAction Command="{x:Bind FireSuccessCommand}" />
+        </i:ClickTriggerBehavior>
     </i:Interaction.Behaviors>
 </Button>
 ```
 
+```csharp
+// Example.xaml.cs
+using CommunityToolkit.Mvvm.Input;
+
+public sealed partial class Example : Page
+{
+    public Example() => this.InitializeComponent();
+
+    [RelayCommand]
+    private void FireSuccess() => SuccessTrigger.Fire();
+}
+```
+
 In the example above, we nest the `rive:TriggerInput` strictly under the `rive:RivePlayer` markup.
 
-To create a reference to the trigger input named `trigSuccess` in the state machine of this Rive file, we set the `Target` property to that input name. Additionally, the `x:Name` property defines the name for the class so that the button knows what to bind the click event to to "fire" the trigger.
+To create a reference to the trigger input named `trigSuccess` in the state machine of this Rive file, we set the `Target` property to that input name. Additionally, the `x:Name` property defines the name for the class so that the code-behind can call its `Fire` method.
 
-When the button is clicked, it will call into the `SuccessTriggerInput` input class and invoke the `Fire`  method on the `trigSuccess` Rive trigger input where the state machine will respond accordingly.
+When the button is clicked, the command calls the `Fire` method on the `SuccessTrigger` input, which fires the `trigSuccess` Rive trigger input, and the state machine responds accordingly.
 
-Additionally in this example, we use the [EventTriggerBehavior](https://github.com/Microsoft/XamlBehaviors/wiki/EventTriggerBehavior) and [CallMethodAction](https://github.com/Microsoft/XamlBehaviors/wiki/CallMethodAction) APIs from the [XAML Behaviors](https://github.com/Microsoft/XamlBehaviors/wiki) package. You can reference this package as follows:
+Additionally in this example, we use the `ClickTriggerBehavior` and `InvokeCommandAction` APIs from the [XAML Behaviors](https://github.com/Microsoft/XamlBehaviors/wiki) package, and the `[RelayCommand]` attribute from the [MVVM Toolkit](https://learn.microsoft.com/dotnet/communitytoolkit/mvvm/generators/relaycommand), which generates the `FireSuccessCommand` property. You can reference these packages as follows:
 
 ```xml
+<ItemGroup>
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.0" />
+</ItemGroup>
+
 <!-- WinUI 3 / WinAppSdk -->
 <ItemGroup Condition="'$(IsWinAppSdk)' == 'true'">
-    <PackageReference Include="CommunityToolkit.WinUI.UI.Behaviors" Version="7.1.2"/>
+    <PackageReference Include="Microsoft.Xaml.Behaviors.WinUI.Managed" Version="3.1.0-preview1" />
 </ItemGroup>
 
 <!-- WinUI 3 / Uno -->
 <ItemGroup Condition="'$(IsUno)' == 'true'">
-    <PackageReference Include="Uno.CommunityToolkit.WinUI.UI.Behaviors"
-                      Version="7.1.100-dev.15.g12261e2626"/>
+    <PackageReference Include="Uno.Microsoft.Xaml.Behaviors.WinUI.Managed" Version="3.1.0-preview1-uno.4" />
 </ItemGroup>
 ```
 
-And to include the `Interactions` and `Interactivity` namespace and Behaviors APIs, add the following in your XAML:
+And to include the Behaviors APIs, add the following namespace in your XAML:
 ```xml
 <Page
     ...
     xmlns:i="using:Microsoft.Xaml.Interactivity"
-    xmlns:ic="using:Microsoft.Xaml.Interactions.Core"
 >
 ```
 

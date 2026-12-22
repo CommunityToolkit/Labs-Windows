@@ -49,18 +49,16 @@
                       Content="Hands Up" />
             <Button Content="Failure">
                 <i:Interaction.Behaviors>
-                    <i:EventTriggerBehavior EventName="Click">
-                        <i:CallMethodAction MethodName="Fire"
-                                            TargetObject="{x:Bind FailureTrigger}" />
-                    </i:EventTriggerBehavior>
+                    <i:ClickTriggerBehavior>
+                        <i:InvokeCommandAction Command="{x:Bind FireFailureCommand}" />
+                    </i:ClickTriggerBehavior>
                 </i:Interaction.Behaviors>
             </Button>
             <Button Content="Success">
                 <i:Interaction.Behaviors>
-                    <i:EventTriggerBehavior EventName="Click">
-                        <i:CallMethodAction MethodName="Fire"
-                                            TargetObject="{x:Bind SuccessTrigger}" />
-                    </i:EventTriggerBehavior>
+                    <i:ClickTriggerBehavior>
+                        <i:InvokeCommandAction Command="{x:Bind FireSuccessCommand}" />
+                    </i:ClickTriggerBehavior>
                 </i:Interaction.Behaviors>
             </Button>
         </StackPanel>
