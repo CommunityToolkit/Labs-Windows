@@ -22,6 +22,12 @@ public record MarkdownConfig
     public ISVGRenderer? SVGRenderer { get; set; }
 
     /// <summary>
+    /// Gets or sets whether fenced code blocks with a recognized language use syntax colors.
+    /// The default is <see langword="false"/>.
+    /// </summary>
+    public bool UseCodeSyntaxHighlighting { get; set; }
+
+    /// <summary>
     /// Gets or sets the <see cref="MarkdownThemes"/> that define the styles of the markdown elements.
     /// </summary>
     // The themes are created when they are needed, as they can only be used from the UI thread
