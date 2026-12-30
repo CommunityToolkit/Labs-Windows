@@ -43,7 +43,6 @@ public abstract class AppServiceHost
     /// </summary>
     private readonly string _appServiceName;
     #pragma warning disable CA1001
-    private readonly SemaphoreSlim _semaphoreConnection = new(0, 1);
     private readonly SemaphoreSlim _lockConnection = new(1, 1);
     #pragma warning restore CA1001
 
@@ -59,8 +58,16 @@ public abstract class AppServiceHost
     /// </para>
     /// </summary>
     private readonly ConcurrentDictionary<Guid, IProgress<object>> _progressTrackers = new();
-    private BackgroundTaskDeferral? _appServiceDeferral;
-    private AppServiceConnection? _appServiceConnection;
+
+    /// <summary>
+    /// The connection to use for new requests, unless it's retired.
+    /// </summary>
+    private AppServiceHostConnection? _connection;
+
+    /// <summary>
+    /// The source for the connection that a request is waiting for, if any.
+    /// </summary>
+    private TaskCompletionSource<AppServiceHostConnection>? _connectionSource;
 
     /// <summary>
     /// Creates a new <see cref="AppServiceHost"/> instance with the specified parameters.
@@ -125,23 +132,43 @@ public abstract class AppServiceHost
             return false;
         }
 
-        BackgroundTaskDeferral? previousAppServiceDeferral = _appServiceDeferral;
+        BackgroundTaskDeferral appServiceDeferral = backgroundTaskInstance.GetDeferral();
+        AppServiceConnection appServiceConnection = appServiceTriggerDetails.AppServiceConnection;
+        AppServiceHostConnection? connection = null;
 
-        _appServiceDeferral = backgroundTaskInstance.GetDeferral();
-
-        bool hadNoConnection = _appServiceConnection is null;
-
-        _appServiceConnection = appServiceTriggerDetails.AppServiceConnection;
-
-        appServiceTriggerDetails.AppServiceConnection.ServiceClosed += AppServiceConnection_ServiceClosed;
-        appServiceTriggerDetails.AppServiceConnection.RequestReceived += AppServiceConnection_RequestReceived;
-
-        if (hadNoConnection)
+        void AppServiceConnection_ServiceClosed(AppServiceConnection sender, AppServiceClosedEventArgs args)
         {
-            _semaphoreConnection.Release();
+            connection?.Close();
         }
 
-        previousAppServiceDeferral?.Complete();
+        connection = new AppServiceHostConnection(
+            sendMessageAsync: async message => await appServiceConnection.SendMessageAsync(message),
+            release: () =>
+            {
+                appServiceConnection.ServiceClosed -= AppServiceConnection_ServiceClosed;
+                appServiceConnection.RequestReceived -= AppServiceConnection_RequestReceived;
+
+                try
+                {
+                    appServiceDeferral.Complete();
+                }
+                catch
+                {
+                }
+            });
+
+        appServiceConnection.ServiceClosed += AppServiceConnection_ServiceClosed;
+        appServiceConnection.RequestReceived += AppServiceConnection_RequestReceived;
+
+        // The task is canceled when the app is about to be suspended, or when the component is gone. In both cases the
+        // connection can't be used anymore, and the OS terminates the app if the deferral isn't completed in a few seconds.
+        backgroundTaskInstance.Canceled += (_, _) => connection.Close();
+
+        AppServiceHostConnection? previousConnection = Interlocked.Exchange(ref _connection, connection);
+
+        _ = _connectionSource?.TrySetResult(connection);
+
+        previousConnection?.Retire();
 
         return true;
     }
@@ -180,22 +207,8 @@ public abstract class AppServiceHost
             return;
         }
 
-        // Remove the registered connection handlers
-        if (_appServiceConnection is { } appServiceConnection)
-        {
-            appServiceConnection.ServiceClosed -= AppServiceConnection_ServiceClosed;
-            appServiceConnection.RequestReceived -= AppServiceConnection_RequestReceived;
-
-            _appServiceConnection = null;
-        }
-
-        // Cancel the deferral, if present
-        if (_appServiceDeferral is { } appServiceDeferral)
-        {
-            appServiceDeferral.Complete();
-
-            _appServiceDeferral = null;
-        }
+        // Remove the registered connection handlers and complete the deferral, if present
+        Interlocked.Exchange(ref _connection, null)?.Close();
     }
 
     /// <summary>
@@ -206,44 +219,6 @@ public abstract class AppServiceHost
     protected AppServiceRequest CreateAppServiceRequest([CallerMemberName] string? requestName = null)
     {
         return new(this, requestName!);
-    }
-
-    /// <summary>
-    /// Closes a connection when a service is closed.
-    /// </summary>
-    /// <param name="sender">The <see cref="AppServiceConnection"/> that was closed.</param>
-    /// <param name="args">The arguments for the operation.</param>
-    private void AppServiceConnection_ServiceClosed(AppServiceConnection sender, AppServiceClosedEventArgs args)
-    {
-        CloseConnection(sender);
-    }
-
-    /// <summary>
-    /// Closes a target <see cref="AppServiceConnection"/> instance.
-    /// </summary>
-    /// <param name="appServiceConnection">The <see cref="AppServiceConnection"/> instance to close.</param>
-    private void CloseConnection(AppServiceConnection appServiceConnection)
-    {
-        if (appServiceConnection is null)
-        {
-            return;
-        }
-
-        appServiceConnection.ServiceClosed -= AppServiceConnection_ServiceClosed;
-        appServiceConnection.RequestReceived -= AppServiceConnection_RequestReceived;
-
-        if (_appServiceConnection == appServiceConnection)
-        {
-            _appServiceConnection = null;
-
-            try
-            {
-                _appServiceDeferral?.Complete();
-            }
-            catch
-            {
-            }
-        }
     }
 
     /// <summary>
@@ -266,45 +241,51 @@ public abstract class AppServiceHost
     }
 
     /// <summary>
-    /// Tries to get an <see cref="AppServiceConnection"/> instance to send request to.
+    /// Gets an <see cref="AppServiceHostConnection"/> instance to send request to.
     /// </summary>
     /// <param name="timeout">The connection timeout.</param>
     /// <returns>A <see cref="Task{TResult}"/> producing the connection, if successful.</returns>
     /// <exception cref="AppServiceException">Thrown if trying to create or open a connection failed.</exception>
     /// <exception cref="Exception">Thrown if the full trust process fails to launch.</exception>
-    private async Task<AppServiceConnection?> GetConnectionAsync(TimeSpan timeout)
+    private async Task<AppServiceHostConnection> GetConnectionAsync(TimeSpan timeout)
     {
-        if (_appServiceConnection is null)
+        if (_connection is { } currentConnection && await currentConnection.IsAvailableAsync())
         {
-            await _lockConnection.WaitAsync();
-
-            try
-            {
-                if (_appServiceConnection is null)
-                {
-                    if (await StartAppServiceAsync())
-                    {
-                        if (_appServiceConnection is null && !await _semaphoreConnection.WaitAsync(timeout))
-                        {
-                            if (_appServiceConnection is null)
-                            {
-                                throw new AppServiceException(AppServiceStatus.Timeout);
-                            }
-                        }
-                    }
-                    else
-                    {
-                        throw new AppServiceException(AppServiceStatus.CantStart);
-                    }
-                }
-            }
-            finally
-            {
-                _lockConnection.Release();
-            }
+            return currentConnection;
         }
 
-        return _appServiceConnection;
+        await _lockConnection.WaitAsync();
+
+        try
+        {
+            if (_connection is { } newConnection && await newConnection.IsAvailableAsync())
+            {
+                return newConnection;
+            }
+
+            // Set the source before starting the component, so that its connection can't be missed
+            TaskCompletionSource<AppServiceHostConnection> connectionSource = new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+            _connectionSource = connectionSource;
+
+            if (!await StartAppServiceAsync())
+            {
+                throw new AppServiceException(AppServiceStatus.CantStart);
+            }
+
+            if (await Task.WhenAny(connectionSource.Task, Task.Delay(timeout)) != connectionSource.Task)
+            {
+                throw new AppServiceException(AppServiceStatus.Timeout);
+            }
+
+            return await connectionSource.Task;
+        }
+        finally
+        {
+            _connectionSource = null;
+
+            _ = _lockConnection.Release();
+        }
     }
 
     /// <summary>
@@ -346,56 +327,15 @@ public abstract class AppServiceHost
         TimeSpan timeout,
         bool canRetry = true)
     {
-        if (await GetConnectionAsync(timeout) is not { } connection)
-        {
-            return null;
-        }
-
-        AppServiceResponse response;
-        CancellationTokenRegistration registration;
-
-        // If there is a valid cancellation token, handle the possible cases.
-        // Otherwise, just use a dummy registration token that does nothing.
-        if (cancellationKey == Guid.Empty)
-        {
-            registration = default;
-        }
-        else
-        {
-            // If the token has already been canceled, just fail immediately
-            if (cancellationToken.IsCancellationRequested)
-            {
-                throw new AppServiceException(AppServiceStatus.Canceled);
-            }
-
-            // Otherwise, register the token cancellation to notify the component
-            registration = cancellationToken.Register(async () =>
-            {
-                try
-                {
-                    await connection.SendMessageAsync(new ValueSet { [CancellationKey] = cancellationKey });
-                }
-                catch
-                {
-                    // If a cancellation request is lost, just ignore it. This shouldn't really fail anyway
-                    // given that at this point the connection has already been established with the component.
-                    // If that wasn't the case, it'd mean that there would not be a request to cancel at all.
-                }
-            });
-        }
-
-        // Ensure the cancellation registration is unregistered once the request completes
-        using (registration)
-        {
-            response = await connection.SendMessageAsync(request);
-        }
+        AppServiceHostConnection connection = await GetConnectionAsync(timeout);
+        AppServiceResponse? response = await connection.SendRequestAsync(request, cancellationKey, cancellationToken);
 
         if (response?.Status == AppServiceResponseStatus.Failure && canRetry)
         {
             // When the application process is paused by the OS, it also stops the full trust (extension) process
             // without raising AppServiceConnection.ServiceClosed. To mitigate the scenario, we create a new
             // appServiceConnection (including launching the full trust process) and try one more time.
-            CloseConnection(connection);
+            connection.Retire();
 
             return await SendMessageAsync(request, cancellationKey, cancellationToken, timeout, false);
         }
@@ -669,7 +609,10 @@ public abstract class AppServiceHost
         /// <param name="cancellationToken">The <see cref="CancellationToken"/> instance for the request.</param>
         /// <returns>The current <see cref="AppServiceRequest"/> instance.</returns>
         /// <exception cref="InvalidOperationException">Thrown if <see cref="WithCancellationToken"/> has already been called on this request.</exception>
-        /// <remarks>The <see cref="WithCancellationToken"/> can only be called once per request.</remarks>
+        /// <remarks>
+        /// The <see cref="WithCancellationToken"/> can only be called once per request. When the token is canceled, the request fails
+        /// without waiting for a reply. The component is notified, but it might still be running the operation, or even complete it.
+        /// </remarks>
         public AppServiceRequest WithCancellationToken(CancellationToken cancellationToken)
         {
             if (_cancellationTokenId != Guid.Empty)
