@@ -26,7 +26,7 @@ namespace CommunityToolkit.AppServices;
 /// <summary>
 /// A base type for an app service host (sending requests to a component).
 /// </summary>
-public abstract class AppServiceHost
+public abstract partial class AppServiceHost
 {
     internal const string CommandKey = "__endpoint";
     internal const string ArgsKey = "__args";
@@ -62,12 +62,12 @@ public abstract class AppServiceHost
     /// <summary>
     /// The connection to use for new requests, unless it's retired.
     /// </summary>
-    private AppServiceHostConnection? _connection;
+    private HostConnection? _connection;
 
     /// <summary>
     /// The source for the connection that a request is waiting for, if any.
     /// </summary>
-    private TaskCompletionSource<AppServiceHostConnection>? _connectionSource;
+    private TaskCompletionSource<HostConnection>? _connectionSource;
 
     /// <summary>
     /// Creates a new <see cref="AppServiceHost"/> instance with the specified parameters.
@@ -132,39 +132,8 @@ public abstract class AppServiceHost
             return false;
         }
 
-        BackgroundTaskDeferral appServiceDeferral = backgroundTaskInstance.GetDeferral();
-        AppServiceConnection appServiceConnection = appServiceTriggerDetails.AppServiceConnection;
-        AppServiceHostConnection? connection = null;
-
-        void AppServiceConnection_ServiceClosed(AppServiceConnection sender, AppServiceClosedEventArgs args)
-        {
-            connection?.Close();
-        }
-
-        connection = new AppServiceHostConnection(
-            sendMessageAsync: async message => await appServiceConnection.SendMessageAsync(message),
-            release: () =>
-            {
-                appServiceConnection.ServiceClosed -= AppServiceConnection_ServiceClosed;
-                appServiceConnection.RequestReceived -= AppServiceConnection_RequestReceived;
-
-                try
-                {
-                    appServiceDeferral.Complete();
-                }
-                catch
-                {
-                }
-            });
-
-        appServiceConnection.ServiceClosed += AppServiceConnection_ServiceClosed;
-        appServiceConnection.RequestReceived += AppServiceConnection_RequestReceived;
-
-        // The task is canceled when the app is about to be suspended, or when the component is gone. In both cases the
-        // connection can't be used anymore, and the OS terminates the app if the deferral isn't completed in a few seconds.
-        backgroundTaskInstance.Canceled += (_, _) => connection.Close();
-
-        AppServiceHostConnection? previousConnection = Interlocked.Exchange(ref _connection, connection);
+        HostConnection connection = new(this, backgroundTaskInstance, appServiceTriggerDetails.AppServiceConnection);
+        HostConnection? previousConnection = Interlocked.Exchange(ref _connection, connection);
 
         _ = _connectionSource?.TrySetResult(connection);
 
@@ -241,13 +210,13 @@ public abstract class AppServiceHost
     }
 
     /// <summary>
-    /// Gets an <see cref="AppServiceHostConnection"/> instance to send request to.
+    /// Gets a <see cref="HostConnection"/> instance to send request to.
     /// </summary>
     /// <param name="timeout">The connection timeout.</param>
     /// <returns>A <see cref="Task{TResult}"/> producing the connection, if successful.</returns>
     /// <exception cref="AppServiceException">Thrown if trying to create or open a connection failed.</exception>
     /// <exception cref="Exception">Thrown if the full trust process fails to launch.</exception>
-    private async Task<AppServiceHostConnection> GetConnectionAsync(TimeSpan timeout)
+    private async Task<HostConnection> GetConnectionAsync(TimeSpan timeout)
     {
         if (_connection is { } currentConnection && await currentConnection.IsAvailableAsync())
         {
@@ -264,7 +233,7 @@ public abstract class AppServiceHost
             }
 
             // Set the source before starting the component, so that its connection can't be missed
-            TaskCompletionSource<AppServiceHostConnection> connectionSource = new(TaskCreationOptions.RunContinuationsAsynchronously);
+            TaskCompletionSource<HostConnection> connectionSource = new(TaskCreationOptions.RunContinuationsAsynchronously);
 
             _connectionSource = connectionSource;
 
@@ -327,7 +296,7 @@ public abstract class AppServiceHost
         TimeSpan timeout,
         bool canRetry = true)
     {
-        AppServiceHostConnection connection = await GetConnectionAsync(timeout);
+        HostConnection connection = await GetConnectionAsync(timeout);
         AppServiceResponse? response = await connection.SendRequestAsync(request, cancellationKey, cancellationToken);
 
         if (response?.Status == AppServiceResponseStatus.Failure && canRetry)
